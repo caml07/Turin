@@ -106,7 +106,7 @@ Todos los controles basicos deben funcionar con raton y teclado.
   vistas alternas. Mayor personalidad TUI, pero menos intuitiva para el
   docente; no es la propuesta por defecto.
 
-## Paletas bicromaticas intercambiables (candidatas)
+## Paletas bicromaticas intercambiables (aprobadas)
 
 Cada tema tiene un **fondo** y una **tinta principal**. Bordes, superficies
 y texto secundario se derivan por opacidad o mezcla de esas dos bases, sin
@@ -119,15 +119,24 @@ solo color.
 | Phosphor / verde | `#07120D` | `#A7F0B0` | 14.29:1 |
 | Amber / miel | `#191208` | `#FFD28B` | 13.12:1 |
 | Ice / azul palido | `#0A1320` | `#B4DAF5` | 12.68:1 |
-| Paper / invertido (opcional) | `#F5F0DA` | `#2D3A2E` | 10.45:1 |
+| Paper / invertido | `#F5F0DA` | `#2D3A2E` | 10.45:1 |
 
 *Ratios calculados para los colores base sobre fondo base, no validan
 automáticamente contrastes de opacidades, bordes, controles deshabilitados
 ni estados reales. Revisar cada variante al implementarla.
 
+El equipo aprobo **Phosphor como tema predeterminado** y Amber, Ice y Paper
+como temas alternativos el 2026-11-09. El cambio de tema debe abarcar
+tambien la **carcasa completa del monitor CRT**. Una decision posterior
+reemplazo la geometria SVG panoramica por **cuatro fotografias de
+hardware historico real**, con pantallas aproximadamente 4:3 y
+sin distorsion: [assets/frames/photographic/](../assets/frames/photographic/README.md).
+Los SVG y [su comparacion estatica](previews/turin-crt-themes-v1.png)
+se conservan solo como exploracion descartada para la solucion principal.
+
 El usuario podra elegir paleta sin recargar la maquina; una preferencia
 guardada localmente seria deseable, pero no obligatoria para la rubrica.
-La paleta predeterminada queda pendiente del sketch.
+La pantalla web todavia no esta implementada.
 
 ## Tipografia y material
 
@@ -177,11 +186,12 @@ La paleta predeterminada queda pendiente del sketch.
 
 ## Decisiones abiertas tras el sketch
 
-- Se confirmo como **propuesta** un monitor enmarcado con MODE a la
-  izquierda, grafo central, panel derecho por definir y Event Terminal
-  inferior. Aun faltan proporciones, funciones de cada panel y si el
-  grafo convive con la cinta. Ver [Sketch 01](design-sketch-01.md).
-- Tema predeterminado y fuente definitiva.
+- Se confirmo un monitor enmarcado con MODE/MACHINE a la izquierda,
+  grafo protagonista y cinta debajo, inspector a la derecha, barra de
+  ejecucion y Event Terminal inferior. Aun faltan las proporciones
+  definitivas y el comportamiento responsive. Ver
+  [Sketch 01](design-sketch-01.md).
+- Fuente definitiva y detalle de como se ejecuta el cambio de tema.
 - Atajos definitivos y microinteracciones.
 - Si el editor grafo queda dentro del primer alcance o como extra.
 - Una fidelidad visual exacta a un equipo historico especifico.

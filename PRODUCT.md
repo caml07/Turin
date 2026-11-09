@@ -47,10 +47,39 @@ poder cambiar entre paletas bicromaticas elegibles. El primer sketch
 de la interfaz fue compartido y se registro en
 [docs/design-sketch-01.md](docs/design-sketch-01.md): marco de monitor,
 panel izquierdo MODE, grafo de automata al centro, panel derecho por
-definir y terminal inferior. La seleccion exacta de paleta, funciones
-de los paneles y detalles visuales siguen **abiertos**.
+definir y terminal inferior. Se confirmo el grafo protagonista con la
+cinta siempre visible debajo, y MODE alternando RUN/EDIT sin cambiar
+la composicion. Los gestos del editor tomaran como referencia
+[Finite State Machine Designer](https://madebyevan.com/fsm/) de Evan Wallace.
+La paleta predeterminada sera **Phosphor**, con **Amber, Ice y Paper** como
+alternativas. Cada tema tendra su **propia carcasa fotografica de hardware
+real**: IBM 5151 (Phosphor), Wyse 120 (Amber), iMac G3 Blueberry (Ice)
+y Atari SM124 (Paper). El equipo aprobo que la ventana de pantalla
+conserve una proporcion **4:3**, sin ensanchar artificialmente la foto
+ni convertirla en un bezel panoramico. Las cuatro fotografias originales
+estan en [assets/frames/photographic](assets/frames/photographic/README.md).
+Los antiguos SVG panoramicos quedan como exploracion historica, **no**
+como direccion visual aprobada. Los detalles del recorte fotografico y
+el comportamiento responsive siguen **abiertos**.
 
-No hay logotipo, font ni diseño visual aprobados.
+La sidebar izquierda tendra **MODE** (RUN/EDIT) y **MACHINE** (Load JSON,
+Presets); el panel derecho sera un inspector contextual de nodos y reglas
+en EDIT. Las propiedades sencillas validas se aplican directamente; las
+transiciones se validan antes de pasar al motor.
+
+Entre la cinta y Event Terminal se ubicara una barra compacta de ejecucion
+con Play/Pause/Step/Reset, Speed y Nmax. Event Terminal mostrara trazas,
+errores de validacion y resultados. Ambos conservaran una estetica TUI
+monoespaciada y bicromatica, con controles web visibles y accesibles.
+
+La cadena de entrada se editara en un campo **INPUT** de aspecto terminal,
+inmediatamente encima de la cinta. No podra cambiarse durante una
+ejecucion activa; Reset restaurara el estado inicial usando la cadena
+configurada. Los simbolos se validaran contra el alfabeto de entrada.
+
+No hay logotipo ni fuente final aprobados. La identidad TUI/CRT, las
+paletas y su aplicacion al marco exterior ya se acordaron; el sistema
+visual completo sigue en planificacion.
 
 ## Evidence on Hand
 
@@ -58,6 +87,8 @@ No hay logotipo, font ni diseño visual aprobados.
 - [FRD](docs/requirements.md), [NFR](docs/non-functional-requirements.md)
 - [Investigacion visual](docs/design-research.md)
 - [Sketch de interfaz y previews exploratorios](docs/design-sketch-01.md)
+- [Referencias fotograficas y licencia de los cuatro monitores](assets/frames/photographic/README.md)
+- [Exploraciones SVG anteriores (no aprobadas)](assets/frames/README.md)
 
 ## Product Principles
 

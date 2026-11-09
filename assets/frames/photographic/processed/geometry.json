@@ -1,0 +1,90 @@
+{
+  "phosphor": {
+    "hardware": "IBM 5151",
+    "frame": "phosphor-frame.png",
+    "bezelMask": "phosphor-bezel-mask.svg",
+    "screenMask": "phosphor-screen-mask.svg",
+    "width": 1824,
+    "height": 1261,
+    "screenBounds": {
+      "left": 0.15296,
+      "top": 0.24187,
+      "width": 0.58662,
+      "height": 0.5908
+    },
+    "source": "phosphor-ibm-5151-lineup.jpg",
+    "cropFromOriginalPixels": [
+      62,
+      923,
+      1886,
+      2184
+    ],
+    "note": "Screen mask is a vector shape; screenBounds is its bounding rectangle, not an exact clip."
+  },
+  "amber": {
+    "hardware": "Wyse 120 terminal",
+    "frame": "amber-frame.png",
+    "bezelMask": "amber-bezel-mask.svg",
+    "screenMask": "amber-screen-mask.svg",
+    "width": 372,
+    "height": 309,
+    "screenBounds": {
+      "left": 0.14247,
+      "top": 0.20065,
+      "width": 0.70968,
+      "height": 0.64725
+    },
+    "source": "amber-wyse120.jpg",
+    "cropFromOriginalPixels": [
+      139,
+      58,
+      511,
+      367
+    ],
+    "note": "Screen mask is a vector shape; screenBounds is its bounding rectangle, not an exact clip."
+  },
+  "ice": {
+    "hardware": "Apple iMac G3 Blueberry",
+    "frame": "ice-frame.png",
+    "bezelMask": "ice-bezel-mask.svg",
+    "screenMask": "ice-screen-mask.svg",
+    "width": 711,
+    "height": 691,
+    "screenBounds": {
+      "left": 0.12799,
+      "top": 0.13603,
+      "width": 0.75527,
+      "height": 0.58177
+    },
+    "source": "ice-imac-g3.jpg",
+    "cropFromOriginalPixels": [
+      34,
+      30,
+      745,
+      721
+    ],
+    "note": "Screen mask is a vector shape; screenBounds is its bounding rectangle, not an exact clip."
+  },
+  "paper": {
+    "hardware": "Atari SM124",
+    "frame": "paper-frame.png",
+    "bezelMask": "paper-bezel-mask.svg",
+    "screenMask": "paper-screen-mask.svg",
+    "width": 2042,
+    "height": 1611,
+    "screenBounds": {
+      "left": 0.13565,
+      "top": 0.18063,
+      "width": 0.71499,
+      "height": 0.67163
+    },
+    "source": "paper-atari-sm124.jpg",
+    "cropFromOriginalPixels": [
+      1951,
+      169,
+      3993,
+      1780
+    ],
+    "note": "Screen mask is a vector shape; screenBounds is its bounding rectangle, not an exact clip."
+  }
+}

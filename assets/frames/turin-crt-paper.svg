@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000"
+     viewBox="0 0 1600 1000" role="img"
+     aria-label="Turin paper CRT monitor frame with a transparent display opening">
+  <title>Turin CRT monitor frame — paper</title>
+  <desc>Decorative wide CRT monitor casing. Transparent center for the live web workbench.</desc>
+  <defs>
+    <linearGradient id="casing" x1="0" y1="0" x2="0.95" y2="1">
+      <stop offset="0%" stop-color="#B3B4A1"/>
+      <stop offset="51%" stop-color="#C3C2AF"/>
+      <stop offset="100%" stop-color="#CFCDB9"/>
+    </linearGradient>
+  </defs>
+  <!-- Hollow casing: fill-rule evenodd leaves the display fully transparent. -->
+  <path d="M 116 16 H 1484 Q 1582 16 1582 114 V 884 Q 1582 982 1484 982 H 116 Q 18 982 18 884 V 114 Q 18 16 116 16 Z M 140 102 H 1460 Q 1498 102 1498 140 V 752 Q 1498 790 1460 790 H 140 Q 102 790 102 752 V 140 Q 102 102 140 102 Z" fill="url(#casing)" fill-rule="evenodd"/>
+  <!-- Rounded double-rim material, inspired by CRT hardware but custom drawn. -->
+  <rect x="35" y="33" width="1530" height="932" rx="85" fill="none"
+        stroke="#6B7263" stroke-width="4" opacity="0.78"/>
+  <path d="M 95 66 H 1505 Q 1535 66 1535 96" fill="none"
+        stroke="#959987" stroke-width="6" stroke-linecap="round" opacity="0.75"/>
+  <rect x="80" y="80" width="1440" height="731" rx="56" fill="none"
+        stroke="#E6E2CD" stroke-width="23"/>
+  <rect x="96" y="95" width="1408" height="702" rx="44" fill="none"
+        stroke="#959987" stroke-width="5" opacity="0.78"/>
+  <rect x="104" y="104" width="1392" height="684" rx="36" fill="none"
+        stroke="#D9D7C2" stroke-width="5"/>
+  <!-- Hardware chin below the interactive display, not part of the UI. -->
+  <path d="M 96 841 H 1504" fill="none" stroke="#D9D7C2"
+        stroke-width="3" stroke-linecap="round"/>
+  <path d="M 113 854 H 445" fill="none" stroke="#959987"
+        stroke-width="6" stroke-linecap="round" opacity="0.5"/>
+  <text x="116" y="914" fill="#555E50" opacity="0.9"
+        font-family="monospace" font-size="25" font-weight="700"
+        letter-spacing="2.4">TURIN / TM-01</text>
+  <text x="118" y="941" fill="#959987"
+        font-family="monospace" font-size="13" letter-spacing="1.8">
+    INTERACTIVE TURING MACHINE
+  </text>
+  <g fill="none" stroke="#959987" stroke-width="4">
+    <circle cx="1330" cy="904" r="18"/>
+    <circle cx="1403" cy="904" r="18"/>
+  </g>
+  <g fill="#D9D7C2">
+    <circle cx="1330" cy="904" r="11"/>
+    <circle cx="1403" cy="904" r="11"/>
+  </g>
+  <circle cx="1494" cy="904" r="12" fill="#374337"/>
+  <circle cx="1494" cy="904" r="19" fill="none"
+          stroke="#959987" stroke-width="2" opacity="0.8"/>
+</svg>
