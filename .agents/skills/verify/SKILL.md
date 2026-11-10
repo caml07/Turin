@@ -9,8 +9,9 @@ description: >-
 
 # Verify Turin
 
-**Estado comprobado:** alfa web/CLI con motor de una cinta. Esta skill no
-afirma que el editor grafico completo o Tauri existan. La
+**Estado comprobado:** alfa web/CLI con motor de una cinta y editor visual
+basico conectado al core. Esta skill no afirma que el editor avanzado
+completo ni Tauri existan. La
 multiplicacion de enteros no negativos en unario esta implementada.
 **Fuentes:** [roadmap](../../../docs/roadmap.md),
 [FRD](../../../docs/requirements.md),
@@ -32,10 +33,11 @@ el recorrido real. No inventes resultados ni captures datos de otras pestañas.
 - CLI: archivo JSON + entrada + flags -> terminal ASCII y codigo de salida.
 - Presets: binario, Busy Beaver 2 y multiplicacion en unario con
   `11#111 -> 111111`.
-- Web: acciones del usuario (Preset, Input, Step, Play, Reset, Theme) ->
-  cinta, cabezal, estado y eventos visibles en el DOM.
+- Web: acciones del usuario (Preset, Input, Step, Play, Reset, Theme, EDIT) ->
+  cinta, cabezal, estado, transiciones y eventos visibles en el DOM.
 - El wrapper Tauri no existe en la alfa y no es una superficie verificable
-  todavia. Tampoco hay editor visual con gestos de nodos.
+  todavia. El editor soporta creacion, drag de nodos, Shift+drag y
+  formularios de reglas, pero no inspector contextual completo de enlaces.
 
 ## 2. Launch
 
@@ -44,10 +46,14 @@ Desde la raiz del repositorio, con Node.js 22.12+, 24 o 26+ y pnpm:
 ```bash
 pnpm install --frozen-lockfile
 pnpm verify
+pnpm exec playwright install chromium
+pnpm test:e2e
 ```
 
 `pnpm verify` ejecuta Vitest, TypeScript, build web/CLI y smoke tests de la
-CLI; no necesita servidor ni browser. Para exploracion manual:
+CLI; no necesita servidor ni browser. `pnpm verify:full` agrega Playwright
+headless y usa un servidor Vite aislado; su instalacion de Chromium es
+un requisito aparte. Para exploracion manual:
 
 ```bash
 pnpm dev
@@ -66,6 +72,11 @@ Para el smoke de navegador **no es necesario tener `pnpm dev` abierto**:
 crea su propia pestaña, recorre la app y cierra exactamente ambos recursos.
 El puerto puede cambiarse con `TURIN_VERIFY_PORT=5175`. Si el puerto de
 verificacion esta ocupado, el script falla sin matar procesos ajenos.
+
+**Alternativa sin terminal-browser:** `pnpm test:e2e` ejecuta cinco
+recorridos reales Chromium headless (incluyendo gestos del editor y
+layout movil). El comando inicia y cierra su propio servidor Vite.
+`pnpm verify:full` combina la bateria de core/CLI con ese E2E.
 
 ## 3. Doctor
 
@@ -135,6 +146,10 @@ y comprueba estos estados observables:
 7. La pantalla Paper a 390 px conserva cinta, controles y carcasa, sin
    overflow horizontal.
 
+El recorrido completo tambien comprueba que un estado y una regla
+agregados en EDIT puedan ejecutarse en RUN. Playwright verifica aparte
+la conexion Shift+drag y el movimiento de nodos.
+
 No usar `eval` para cambiar estado React ni llamar funciones privadas.
 Se permite `eval` **solo para observar DOM**, y los cambios de estado se
 hacen mediante clicks, selects, inputs y acciones reales de browser.
@@ -161,7 +176,9 @@ La evidencia se conserva fuera de Git por defecto en
   resultado y persistencia del runtime al cambiar tema.
 - `04-beaver-accepted.png` y `05-multiplication-accepted.png`:
   presets y sus trazas.
-- `06-mobile-paper.png`: layout reducido.
+- `06-editor-executable.png` y `07-editor-inspector-add.png`:
+  editor, creacion desde grafo/inspector y ejecucion con core real.
+- `08-mobile-paper.png`: layout reducido.
 - `result.txt`: resumen PASS del recorrido completo.
 
 Una prueba es valida si se ejecuto desde la interfaz publica, se observo

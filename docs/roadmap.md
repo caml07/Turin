@@ -19,13 +19,27 @@ de lectura y cuatro temas CRT fotograficos. Las pruebas unitarias, build
 y recorridos reales estan definidos en la
 [skill verify](../.agents/skills/verify/SKILL.md).
 
-**No logrado aun:** editor grafico editable como Evan Wallace,
-Tauri/instaladores, multicinta y QA final
-contra los 100 puntos de rubrica. El grafo en EDIT es un **preview de
-inspeccion**, no un editor de transiciones. No marcar P0 completo hasta
+**No logrado aun:** el inspector contextual completo de enlaces y pulido
+avanzado del editor, Tauri/instaladores, multicinta y QA final
+contra los 100 puntos de rubrica. El editor basico ahora es funcional
+(ver actualizacion inferior). No marcar P0 completo hasta
 que la demo docente completa pase. La multiplicacion unaria no admite
 representacion de numeros negativos; si la profesora la exige,
 extender el contrato del preset y las pruebas.
+
+### Actualizacion: editor alfa y QA (2026-11-09)
+
+**TUR-13 parcialmente implementado**: la capa pura de edicion valida
+altas, bajas y renombres de estados, asignacion de roles y cambios a
+reglas deterministas. La UI permite doble clic sobre el fondo para crear,
+Shift+arrastrar para conectar, arrastrar para mover, y usar el inspector
+como alternativa por teclado. Una maquina editada se ejecuta luego en
+RUN con el mismo core; no es un grafo falso.
+
+**Alcance del editor aun abierto:** seleccionar enlaces directamente y
+editar todas sus reglas desde inspector contextual, exportacion avanzada
+de diagramas y refinamiento de controles/zoom del grafo.
+Ver [estado alfa](alpha-status.md) para evidencia y limites.
 
 ## 1. Marco de decisiones
 

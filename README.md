@@ -11,7 +11,13 @@ React + Vite con cinta, controles, estados, selector de presets y cuatro
 marcos CRT fotograficos. El motor y las dos interfaces se prueban con
 Vitest y recorridos reales de terminal y navegador.
 
-**Todavia pendiente:** editor visual de estados completo, multicinta y
+**Editor visual alfa:** en MODE EDIT ya se pueden crear/mover/renombrar
+estados, conectar por Shift+drag, editar transiciones READ/WRITE/MOVE y
+asignar roles especiales. Las reglas se validan con el mismo motor
+determinista. Las interacciones avanzadas (inspector contextual de enlaces,
+exportacion de diagramas y pulido del grafo) quedan para una fase posterior.
+
+**Todavia pendiente:** pulido del editor avanzado, multicinta y
 aplicacion/instaladores Tauri 2. Esta alfa **no**
 representa el 100% de la rubrica docente.
 
@@ -25,6 +31,7 @@ solo despues de cumplir los requisitos evaluados.
 - [Contexto integral para el equipo y agentes de IA](context.md)
 - [Roadmap de 7 dias: tickets, dependencias, gates y pruebas](docs/roadmap.md)
 - [Skill verify local: tests, browser/CLI smoke, evidencia](.agents/skills/verify/SKILL.md)
+- [Estado y limites de la alfa](docs/alpha-status.md)
 - [Contexto de producto y restricciones](PRODUCT.md)
 - [Registro de la fase 0](docs/phase-0.md)
 - [Asignacion de la profesora y rubrica](docs/assignment.md)
@@ -53,6 +60,7 @@ probado con Node 26.13) y pnpm (probado con 12.17). Desde la raiz:
 ```bash
 pnpm install --frozen-lockfile
 pnpm verify
+pnpm verify:full
 pnpm dev
 ```
 
@@ -74,7 +82,9 @@ de la maquina. La [convencion unaria](presets/README.md) representa
 enteros no negativos; la notacion de enteros con signo no se ha acordado.
 
 **Verificacion reproducible:** `pnpm verify` ejecuta tests, typecheck,
-builds y smoke CLI. Para smoke del navegador con una instancia existente
+builds y smoke CLI; `pnpm verify:full` agrega 5 recorridos E2E Playwright
+(instalar Chromium una vez con `pnpm exec playwright install chromium`).
+Para smoke del navegador con una instancia existente
 de `terminal-browser`, buscar la key con `terminal-browser ls --all`
 y ejecutar `bash scripts/smoke-browser.sh <browser-key>`. El helper usa
 servidor/puerto y pestaña temporales, guarda capturas y limpia los recursos
