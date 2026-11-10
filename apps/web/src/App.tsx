@@ -4,6 +4,7 @@ import { createRuntime, parseMachine, readCell, snapshotTape, step, tapeCells, v
 import type { Machine, Runtime, TraceEntry } from '@turin/core';
 import binary from '../../../presets/binary-increment.json';
 import beaver from '../../../presets/busy-beaver-2.json';
+import multiplication from '../../../presets/unary-multiplication.json';
 import geometry from '../../../assets/frames/photographic/processed/geometry.json';
 import { useMountEffect } from './hooks';
 
@@ -16,13 +17,14 @@ const themes: { key: Theme; name: string; hardware: string }[] = [
   { key: 'ice', name: 'Ice', hardware: 'iMac G3' },
   { key: 'paper', name: 'Paper', hardware: 'Atari SM124' },
 ];
-const presets: Record<string, unknown> = { 'binary-increment': binary, 'busy-beaver-2': beaver };
+const presets: Record<string, unknown> = { 'binary-increment': binary, 'busy-beaver-2': beaver, 'unary-multiplication': multiplication };
 const initialMachine = parseMachine(binary);
 const initialInput = binary.input;
 const initialSession = (): Session => ({ runtime: createRuntime(initialMachine, initialInput), trace: [] });
 
 function Diagram({ machine, state, selected, onSelect }: { machine: Machine; state: string; selected: string | null; onSelect: (state: string) => void }) {
   const count = machine.states.length;
+  const radius = count > 12 ? 16 : count > 8 ? 22 : 30;
   const centers = new Map(machine.states.map((name, index) => {
     const a = (index / count) * 2 * Math.PI - Math.PI / 2;
     return [name, { x: 240 + Math.cos(a) * 155, y: 144 + Math.sin(a) * 91 }] as const;
@@ -35,15 +37,15 @@ function Diagram({ machine, state, selected, onSelect }: { machine: Machine; sta
       const own = t.from === t.to;
       if (own) {
         return <g key={index} opacity={state === t.from ? 0.86 : 0.37}>
-          <path d={'M ' + (from.x + 13) + ' ' + (from.y - 23) + ' C ' + (from.x + 75) + ' ' + (from.y - 88) + ' ' + (from.x - 53) + ' ' + (from.y - 82) + ' ' + (from.x - 13) + ' ' + (from.y - 23)} fill="none" stroke="currentColor" strokeWidth="1.7" markerEnd="url(#arrowhead)" />
+          <path d={'M ' + (from.x + radius * .4) + ' ' + (from.y - radius * .8) + ' C ' + (from.x + radius * 2) + ' ' + (from.y - radius * 2.5) + ' ' + (from.x - radius * 2) + ' ' + (from.y - radius * 2.5) + ' ' + (from.x - radius * .4) + ' ' + (from.y - radius * .8)} fill="none" stroke="currentColor" strokeWidth="1.7" markerEnd="url(#arrowhead)" />
           <title>{t.from + ': ' + t.read + ' / ' + t.write + ' ' + t.move}</title>
         </g>;
       }
       const dx = to.x - from.x;
       const dy = to.y - from.y;
       const length = Math.hypot(dx, dy) || 1;
-      const ox = (dx / length) * 33;
-      const oy = (dy / length) * 33;
+      const ox = (dx / length) * (radius + 3);
+      const oy = (dy / length) * (radius + 3);
       return <g key={index} opacity={state === t.from ? 0.8 : 0.34}>
         <line x1={from.x + ox} y1={from.y + oy} x2={to.x - ox} y2={to.y - oy} stroke="currentColor" strokeWidth="1.5" markerEnd="url(#arrowhead)" />
         <title>{t.from + ': ' + t.read + ' / ' + t.write + ' ' + t.move + ' -> ' + t.to}</title>
@@ -54,10 +56,11 @@ function Diagram({ machine, state, selected, onSelect }: { machine: Machine; sta
       const active = name === state;
       const special = name === machine.acceptState || name === machine.rejectState;
       return <g key={name} className={'diagram-node ' + (active ? 'is-active ' : '') + (selected === name ? 'is-selected' : '')} tabIndex={0} role="button" aria-label={'Inspect state ' + name} onClick={() => onSelect(name)} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onSelect(name); } }}>
-        <circle cx={p.x} cy={p.y} r={30} fill="var(--bg)" stroke="currentColor" strokeWidth={active ? 3 : 1.5} />
-        {special && <circle cx={p.x} cy={p.y} r={25} fill="none" stroke="currentColor" strokeWidth="1" opacity=".7" />}
-        <text x={p.x} y={p.y + 4} textAnchor="middle" fontSize={name.length > 6 ? 10 : 13} fill="currentColor">{name}</text>
-        {active && <circle cx={p.x} cy={p.y + 42} r={3} fill="currentColor" />}
+        <circle cx={p.x} cy={p.y} r={radius} fill="var(--bg)" stroke="currentColor" strokeWidth={active ? 3 : 1.5} />
+        {special && <circle cx={p.x} cy={p.y} r={radius - 4} fill="none" stroke="currentColor" strokeWidth="1" opacity=".7" />}
+        <title>{name}</title>
+        <text x={p.x} y={p.y + 3} textAnchor="middle" fontSize={count > 12 ? 8 : name.length > 6 ? 10 : 13} fill="currentColor">{count > 12 && name.length > 4 ? name.slice(0, 3) + '…' : name}</text>
+        {active && <circle cx={p.x} cy={p.y + radius + 8} r={3} fill="currentColor" />}
       </g>;
     })}
   </svg>;
@@ -213,6 +216,7 @@ export function App() {
           <select id="preset-select" aria-label="Preset" value={presetId} onChange={e => { const id = e.target.value; if (presets[id]) loadMachine(presets[id], id); }} >
             <option value="binary-increment">Binary increment</option>
             <option value="busy-beaver-2">Busy Beaver 2</option>
+            <option value="unary-multiplication">Unary multiplication</option>
             {presetId === 'custom' && <option value="custom">Imported machine</option>}
           </select>
           <button className="action secondary full" onClick={() => fileRef.current?.click()}><FileUp size={15}/> Load JSON</button>

@@ -14,20 +14,20 @@ El workbench mantiene la cinta y los controles debajo del monitor.
 
 ## Driving it with terminal-browser
 
-§scripts/smoke-browser.sh§ valida Amber y Paper con fotos PNG reales.
-Comprobar §img.crt-hardware.naturalWidth > 0§ despues de seleccionar el
-tema; no basta cambiar §data-theme§. El recorrido cambia de tema tras
+`scripts/smoke-browser.sh` valida Amber y Paper con fotos PNG reales.
+Comprobar `img.crt-hardware.naturalWidth > 0` despues de seleccionar el
+tema; no basta cambiar `data-theme`. El recorrido cambia de tema tras
 8 eventos y verifica que el contador sigue en 8.
 
 En viewport 390x844, comprobar que
-§document.documentElement.scrollWidth <= innerWidth§ y que la cinta,
-botones y carcasa siguen en DOM; guardar screenshot §05-mobile-paper.png§.
+`document.documentElement.scrollWidth <= innerWidth` y que la cinta,
+botones y carcasa siguen en DOM; guardar screenshot `06-mobile-paper.png`.
 
 ## Gotchas
 
 La pantalla tiene proporciones historicas aproximadas 4:3; la ventana
 externa no debe fijarse a ese ratio. Las mascaras y la geometria estan
-en §assets/frames/photographic/processed/§. Si la imagen no carga,
-comprobar primero con §node scripts/doctor.mjs§ que el servidor real
+en `assets/frames/photographic/processed/`. Si la imagen no carga,
+comprobar primero con `node scripts/doctor.mjs` que el servidor real
 sigue activo: una foto que falla cuando Vite esta detenido no prueba
 un bug de renderizado.

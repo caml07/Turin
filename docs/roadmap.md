@@ -12,17 +12,20 @@
 
 Ya existe `packages/core` (Turing determinista de una cinta), `apps/cli`
 (ASCII independiente), `apps/web` (React/Vite), contrato JSON, incremento
-binario y Busy Beaver 2. El navegador muestra cinta, cabezal, estados,
+binario, Busy Beaver 2 y multiplicacion unaria de enteros no negativos
+(separador `#`, 41 transiciones). El navegador muestra cinta, cabezal, estados,
 Play/Pause/Step/Reset/Speed/Nmax, import/export de JSON, inspector
 de lectura y cuatro temas CRT fotograficos. Las pruebas unitarias, build
 y recorridos reales estan definidos en la
 [skill verify](../.agents/skills/verify/SKILL.md).
 
-**No logrado aun:** multiplicacion (tercer preset), editor grafico
-editable como Evan Wallace, Tauri/instaladores, multicinta y QA final
+**No logrado aun:** editor grafico editable como Evan Wallace,
+Tauri/instaladores, multicinta y QA final
 contra los 100 puntos de rubrica. El grafo en EDIT es un **preview de
 inspeccion**, no un editor de transiciones. No marcar P0 completo hasta
-que la multiplicacion y toda la demo docente pasen.
+que la demo docente completa pase. La multiplicacion unaria no admite
+representacion de numeros negativos; si la profesora la exige,
+extender el contrato del preset y las pruebas.
 
 ## 1. Marco de decisiones
 

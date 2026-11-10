@@ -10,7 +10,8 @@ description: >-
 # Verify Turin
 
 **Estado comprobado:** alfa web/CLI con motor de una cinta. Esta skill no
-afirma que el editor grafico completo, multiplicacion o Tauri existan.
+afirma que el editor grafico completo o Tauri existan. La
+multiplicacion de enteros no negativos en unario esta implementada.
 **Fuentes:** [roadmap](../../../docs/roadmap.md),
 [FRD](../../../docs/requirements.md),
 [NFR](../../../docs/non-functional-requirements.md),
@@ -29,6 +30,8 @@ el recorrido real. No inventes resultados ni captures datos de otras pestañas.
 - Core: `parseMachine`, `createRuntime`, `step` y `run` desde el paquete
   `@turin/core`; las pruebas validan semantica de una cinta.
 - CLI: archivo JSON + entrada + flags -> terminal ASCII y codigo de salida.
+- Presets: binario, Busy Beaver 2 y multiplicacion en unario con
+  `11#111 -> 111111`.
 - Web: acciones del usuario (Preset, Input, Step, Play, Reset, Theme) ->
   cinta, cabezal, estado y eventos visibles en el DOM.
 - El wrapper Tauri no existe en la alfa y no es una superficie verificable
@@ -84,6 +87,7 @@ pnpm smoke
 
 `scripts/smoke.mjs` construye la CLI y prueba con `spawnSync`:
 incremento binario continuo, paso a paso, Busy Beaver de dos estados,
+multiplicacion unaria (incluido cero y rechazo de entrada malformada),
 `Nmax` y entrada invalida. Comprueba resultado, traza, codigo de salida y
 escribe una transcripcion en `.verification/evidence/cli-*.txt`.
 
@@ -93,11 +97,13 @@ Recorrido manual adicional:
 pnpm build:cli
 node apps/cli/dist/cli.mjs --machine presets/binary-increment.json --input 1011 --mode run
 node apps/cli/dist/cli.mjs --machine presets/busy-beaver-2.json --input '' --mode step
+node apps/cli/dist/cli.mjs --machine presets/unary-multiplication.json --input '11#111' --mode run
 ```
 
 Expected: binario `ACCEPTED` con `OUTPUT: 1100`; Busy Beaver 2
 `ACCEPTED` en 6 pasos con `OUTPUT: 1111`. El limite de pasos no debe
-contar como rechazo.
+contar como rechazo. La multiplicacion unaria termina en
+`ACCEPTED` tras 145 pasos con `OUTPUT: 111111` para `11#111`.
 
 ## 5. Drive: browser real con terminal-browser
 
@@ -124,7 +130,9 @@ y comprueba estos estados observables:
 3. PLAY con binario `1011` llega a `ACCEPTED`, 8 eventos, output `1100`.
 4. Cambiar a Amber conserva los 8 eventos y carga el PNG fotografico.
 5. Busy Beaver llega a `ACCEPTED`, 6 eventos, output `1111`.
-6. La pantalla Paper a 390 px conserva cinta, controles y carcasa, sin
+6. Multiplicacion unaria `11#111` llega a `ACCEPTED`,
+   145 eventos y salida `111111`.
+7. La pantalla Paper a 390 px conserva cinta, controles y carcasa, sin
    overflow horizontal.
 
 No usar `eval` para cambiar estado React ni llamar funciones privadas.
@@ -151,8 +159,9 @@ La evidencia se conserva fuera de Git por defecto en
 - `browser-<timestamp>/01-step.png`: cabeza/cinta tras STEP.
 - `02-binary-accepted.png` y `03-amber-preserves-runtime.png`:
   resultado y persistencia del runtime al cambiar tema.
-- `04-beaver-accepted.png` y `05-mobile-paper.png`:
-  preset y layout reducido.
+- `04-beaver-accepted.png` y `05-multiplication-accepted.png`:
+  presets y sus trazas.
+- `06-mobile-paper.png`: layout reducido.
 - `result.txt`: resumen PASS del recorrido completo.
 
 Una prueba es valida si se ejecuto desde la interfaz publica, se observo

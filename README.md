@@ -11,8 +11,8 @@ React + Vite con cinta, controles, estados, selector de presets y cuatro
 marcos CRT fotograficos. El motor y las dos interfaces se prueban con
 Vitest y recorridos reales de terminal y navegador.
 
-**Todavia pendiente:** preset de multiplicacion, editor visual de estados
-completo, multicinta y aplicacion/instaladores Tauri 2. Esta alfa **no**
+**Todavia pendiente:** editor visual de estados completo, multicinta y
+aplicacion/instaladores Tauri 2. Esta alfa **no**
 representa el 100% de la rubrica docente.
 
 **Entrega obligatoria:** motor de una cinta basado en la 7-tupla formal,
@@ -63,12 +63,15 @@ sin navegador, primero compilarla y cargar una maquina:
 pnpm build:cli
 node apps/cli/dist/cli.mjs --machine presets/binary-increment.json --input 1011 --mode run
 node apps/cli/dist/cli.mjs --machine presets/busy-beaver-2.json --input '' --mode step
+node apps/cli/dist/cli.mjs --machine presets/unary-multiplication.json --input '11#111' --mode run
 ```
 
-Los presets implementados en la alfa son **Binary increment** y
-**Busy Beaver (2 states)**; estan en `presets/`. El incremento de `1011`
-debe producir `1100` y Busy Beaver debe detenerse despues de 6 pasos
-dejando `1111` sobre la cinta.
+La alfa incluye **Binary increment**, **Busy Beaver (2 states)** y
+**Unary multiplication**. El incremento de `1011` debe producir `1100`,
+Busy Beaver debe detenerse despues de 6 pasos dejando `1111`, y
+`11#111` debe producir `111111` (2 x 3), a traves de 145 transiciones
+de la maquina. La [convencion unaria](presets/README.md) representa
+enteros no negativos; la notacion de enteros con signo no se ha acordado.
 
 **Verificacion reproducible:** `pnpm verify` ejecuta tests, typecheck,
 builds y smoke CLI. Para smoke del navegador con una instancia existente

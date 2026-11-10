@@ -121,15 +121,27 @@ assert_js "document.querySelector('.terminal-heading span')?.textContent?.includ
 tb screenshot --full "$evidence/04-beaver-accepted.png" >/dev/null
 echo "Browser gate: Busy Beaver PASS"
 
+tb select 'select[aria-label="Preset"]' unary-multiplication >/dev/null
+assert_js "document.querySelector('input[aria-label=\"Input string\"]')?.value === '11#111'"
+tb click 'input[aria-label="Speed"]' >/dev/null
+tb press End >/dev/null
+assert_js "document.querySelector('input[aria-label=\"Speed\"]')?.value === '12'"
+tb click 'button[aria-label="Play"]' >/dev/null
+tb wait --fn "document.querySelector('.status-chip')?.textContent === 'ACCEPTED'" >/dev/null
+assert_js "document.querySelector('.log-final')?.textContent?.includes('OUTPUT 111111')"
+assert_js "document.querySelector('.terminal-heading span')?.textContent?.includes('/145 EVENTS')"
+tb screenshot --full "$evidence/05-multiplication-accepted.png" >/dev/null
+echo "Browser gate: unary multiplication PASS"
+
 tb select 'select[aria-label="Hardware theme"]' paper >/dev/null
 tb wait --fn "document.querySelector('img.crt-hardware')?.naturalWidth > 0" >/dev/null
 tb set viewport 390 844 >/dev/null
 assert_js "document.documentElement.scrollWidth <= innerWidth"
 assert_js "!!document.querySelector('.tape-window') && !!document.querySelector('button[aria-label=Play]') && document.querySelector('.crt')?.getBoundingClientRect().width <= innerWidth"
-tb screenshot --full "$evidence/05-mobile-paper.png" >/dev/null
+tb screenshot --full "$evidence/06-mobile-paper.png" >/dev/null
 echo "Browser gate: mobile viewport PASS"
 
 printf 'Turin browser smoke: PASS\n' > "$evidence/result.txt"
 printf 'Owned test tab: browser %s / tab %s\n' "$browser" "$tab" >> "$evidence/result.txt"
-printf 'Verified: step, reset, binary run, theme preserves trace, Busy Beaver, 390px layout\n' >> "$evidence/result.txt"
+printf 'Verified: step, reset, binary run, theme preserves trace, Busy Beaver, unary multiplication, 390px layout\n' >> "$evidence/result.txt"
 echo "BROWSER SMOKE PASS; evidence: $evidence"

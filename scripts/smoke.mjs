@@ -8,6 +8,7 @@ import { join } from 'node:path';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const binary = 'presets/binary-increment.json';
 const beaver = 'presets/busy-beaver-2.json';
+const multiplication = 'presets/unary-multiplication.json';
 const evidence = [];
 
 function invoke(command, args) {
@@ -43,6 +44,15 @@ scenario('binary step', ['--machine', binary, '--input', '1011', '--mode', 'step
 ]);
 scenario('busy beaver', ['--machine', beaver, '--input', ''], 0, [
   /STEPS: 6/, /STATUS: ACCEPTED/, /OUTPUT: 1111/
+]);
+scenario('unary multiplication', ['--machine', multiplication, '--input', '11#111'], 0, [
+  /STATUS: ACCEPTED/, /OUTPUT: 111111/, /STEP 001/
+]);
+scenario('unary multiplication by zero', ['--machine', multiplication, '--input', '#111'], 0, [
+  /STATUS: ACCEPTED/, /OUTPUT: $/m
+]);
+scenario('unary malformed input', ['--machine', multiplication, '--input', '1#1#1'], 0, [
+  /STATUS: REJECTED/
 ]);
 scenario('step limit', ['--machine', binary, '--input', '1011', '--nmax', '2'], 0, [
   /STATUS: STEP-LIMIT/, /STEPS: 2/, /OUTPUT: 1011/

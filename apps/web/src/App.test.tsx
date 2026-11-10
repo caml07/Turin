@@ -61,4 +61,14 @@ describe('Turin web alpha user journeys', () => {
     expect(screen.getByText('ACCEPTED')).toBeInTheDocument();
     expect(screen.getByText('/6 EVENTS')).toBeInTheDocument();
   });
+
+  it('loads unary multiplication as a third executable machine', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Preset' }), 'unary-multiplication');
+    expect(screen.getByRole('textbox', { name: 'Input string' })).toHaveValue('11#111');
+    expect(screen.getByRole('button', { name: 'Inspect findSeparator' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Step' }));
+    expect(screen.getByText('/1 EVENTS')).toBeInTheDocument();
+  });
 });
