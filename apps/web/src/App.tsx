@@ -1,12 +1,14 @@
 import { useRef, useState } from 'react';
 import { AlertCircle, ArrowDownToLine, Check, CirclePause, CirclePlay, Clock3, FileUp, RotateCcw, StepForward, TerminalSquare, Settings2, Monitor } from 'lucide-react';
-import { createRuntime, parseMachine, readCell, snapshotTape, step, tapeCells, validateInput } from '@turin/core';
-import type { Machine, Runtime, TraceEntry } from '@turin/core';
+import { applyEdit, createRuntime, parseMachine, readCell, snapshotTape, step, tapeCells, validateInput } from '@turin/core';
+import type { Machine, MachineEdit, Runtime, TraceEntry, Transition } from '@turin/core';
 import binary from '../../../presets/binary-increment.json';
 import beaver from '../../../presets/busy-beaver-2.json';
 import multiplication from '../../../presets/unary-multiplication.json';
 import geometry from '../../../assets/frames/photographic/processed/geometry.json';
 import { useMountEffect } from './hooks';
+import { StateGraph } from './StateGraph';
+import type { NodePosition } from './StateGraph';
 
 type Theme = 'phosphor' | 'amber' | 'ice' | 'paper';
 type Session = { runtime: Runtime; trace: TraceEntry[] };
@@ -21,53 +23,24 @@ const presets: Record<string, unknown> = { 'binary-increment': binary, 'busy-bea
 const initialMachine = parseMachine(binary);
 const initialInput = binary.input;
 const initialSession = (): Session => ({ runtime: createRuntime(initialMachine, initialInput), trace: [] });
-
-function Diagram({ machine, state, selected, onSelect }: { machine: Machine; state: string; selected: string | null; onSelect: (state: string) => void }) {
-  const count = machine.states.length;
-  const radius = count > 12 ? 16 : count > 8 ? 22 : 30;
-  const centers = new Map(machine.states.map((name, index) => {
-    const a = (index / count) * 2 * Math.PI - Math.PI / 2;
-    return [name, { x: 240 + Math.cos(a) * 155, y: 144 + Math.sin(a) * 91 }] as const;
-  }));
-  return <svg className="machine-diagram" viewBox="0 0 480 288" role="img" aria-label="Turing machine state graph">
-    <defs><marker id="arrowhead" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7" fill="none" stroke="currentColor" strokeWidth="1.2" /></marker></defs>
-    {machine.transitions.map((t, index) => {
-      const from = centers.get(t.from)!;
-      const to = centers.get(t.to)!;
-      const own = t.from === t.to;
-      if (own) {
-        return <g key={index} opacity={state === t.from ? 0.86 : 0.37}>
-          <path d={'M ' + (from.x + radius * .4) + ' ' + (from.y - radius * .8) + ' C ' + (from.x + radius * 2) + ' ' + (from.y - radius * 2.5) + ' ' + (from.x - radius * 2) + ' ' + (from.y - radius * 2.5) + ' ' + (from.x - radius * .4) + ' ' + (from.y - radius * .8)} fill="none" stroke="currentColor" strokeWidth="1.7" markerEnd="url(#arrowhead)" />
-          <title>{t.from + ': ' + t.read + ' / ' + t.write + ' ' + t.move}</title>
-        </g>;
-      }
-      const dx = to.x - from.x;
-      const dy = to.y - from.y;
-      const length = Math.hypot(dx, dy) || 1;
-      const ox = (dx / length) * (radius + 3);
-      const oy = (dy / length) * (radius + 3);
-      return <g key={index} opacity={state === t.from ? 0.8 : 0.34}>
-        <line x1={from.x + ox} y1={from.y + oy} x2={to.x - ox} y2={to.y - oy} stroke="currentColor" strokeWidth="1.5" markerEnd="url(#arrowhead)" />
-        <title>{t.from + ': ' + t.read + ' / ' + t.write + ' ' + t.move + ' -> ' + t.to}</title>
-      </g>;
-    })}
-    {machine.states.map(name => {
-      const p = centers.get(name)!;
-      const active = name === state;
-      const special = name === machine.acceptState || name === machine.rejectState;
-      return <g key={name} className={'diagram-node ' + (active ? 'is-active ' : '') + (selected === name ? 'is-selected' : '')} tabIndex={0} role="button" aria-label={'Inspect state ' + name} onClick={() => onSelect(name)} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onSelect(name); } }}>
-        <circle cx={p.x} cy={p.y} r={radius} fill="var(--bg)" stroke="currentColor" strokeWidth={active ? 3 : 1.5} />
-        {special && <circle cx={p.x} cy={p.y} r={radius - 4} fill="none" stroke="currentColor" strokeWidth="1" opacity=".7" />}
-        <title>{name}</title>
-        <text x={p.x} y={p.y + 3} textAnchor="middle" fontSize={count > 12 ? 8 : name.length > 6 ? 10 : 13} fill="currentColor">{count > 12 && name.length > 4 ? name.slice(0, 3) + '…' : name}</text>
-        {active && <circle cx={p.x} cy={p.y + radius + 8} r={3} fill="currentColor" />}
-      </g>;
-    })}
-  </svg>;
+function newRule(from: string, machine: Machine): Transition {
+  const read = machine.tapeAlphabet.find(symbol => !machine.transitions.some(t => t.from === from && t.read === symbol)) ?? machine.tapeAlphabet[0];
+  return { from, read, write: read, to: from, move: 'S' };
 }
 
-function CRT({ theme, machine, state, selected, onSelect }: {
-  theme: Theme; machine: Machine; state: string; selected: string | null; onSelect: (state: string) => void
+function CRT({ theme, machine, state, selected, editable, positions, onSelect, onAddState, onMoveState, onConnect, onDeleteState, onMarkAccept }: {
+  theme: Theme;
+  machine: Machine;
+  state: string;
+  selected: string | null;
+  editable: boolean;
+  positions: Record<string, NodePosition>;
+  onSelect: (state: string) => void;
+  onAddState: (point: NodePosition) => void;
+  onMoveState: (name: string, point: NodePosition) => void;
+  onConnect: (from: string, to: string) => void;
+  onDeleteState: (name: string) => void;
+  onMarkAccept: (name: string) => void;
 }) {
   const g = geometry[theme] as Geometry;
   const bounds = g.screenBounds;
@@ -76,7 +49,9 @@ function CRT({ theme, machine, state, selected, onSelect }: {
     <div className="crt-overlay" style={{ maskImage: 'url(/frames/photographic/processed/' + theme + '-screen-mask.svg)', WebkitMaskImage: 'url(/frames/photographic/processed/' + theme + '-screen-mask.svg)' }}>
       <div className="crt-content" style={{ left: pct(bounds.left), top: pct(bounds.top), width: pct(bounds.width), height: pct(bounds.height) }}>
         <div className="screen-title">TURIN // STATE MAP <span>{state}</span></div>
-        <Diagram machine={machine} state={state} selected={selected} onSelect={onSelect}/>
+        <StateGraph machine={machine} state={state} selected={selected} editable={editable}
+          positions={positions} onSelect={onSelect} onAddState={onAddState} onMoveState={onMoveState}
+          onConnect={onConnect} onDeleteState={onDeleteState} onMarkAccept={onMarkAccept}/>
         <div className="screen-footer">δ(q,σ) → (q,σ',D) <span>7-TUPLE / SINGLE TAPE</span></div>
       </div>
     </div>
@@ -96,6 +71,10 @@ export function App() {
   const [playing, setPlaying] = useState(false);
   const [mode, setMode] = useState<'RUN' | 'EDIT'>('RUN');
   const [selected, setSelected] = useState<string | null>('scan');
+  const [nameDraft, setNameDraft] = useState('scan');
+  const [ruleDraft, setRuleDraft] = useState<Transition>(() => newRule('scan', initialMachine));
+  const [editingRule, setEditingRule] = useState<{ from: string; read: string } | null>(null);
+  const [positions, setPositions] = useState<Record<string, NodePosition>>({});
   const [error, setError] = useState<string | null>(null);
   const [session, setSession] = useState<Session>(initialSession);
   const sessionRef = useRef(session);
@@ -147,6 +126,10 @@ export function App() {
       setMachine(loaded);
       setInput(nextInput);
       setSelected(loaded.initialState);
+      setNameDraft(loaded.initialState);
+      setRuleDraft(newRule(loaded.initialState, loaded));
+      setEditingRule(null);
+      setPositions({});
       setPresetId(id);
       commit({ runtime: next, trace: [] });
       setError(null);
@@ -177,9 +160,93 @@ export function App() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = (machine.id ?? 'turin-machine') + '.json';
+    link.download = (presetId === 'custom' ? 'custom-machine' : machine.id ?? 'turin-machine') + '.json';
     link.click();
     URL.revokeObjectURL(url);
+  }
+
+  function selectNode(name: string) {
+    setSelected(name);
+    setNameDraft(name);
+    setRuleDraft(newRule(name, machineRef.current));
+    setEditingRule(null);
+  }
+  function edit(edit: MachineEdit): boolean {
+    if (mode !== 'EDIT') return false;
+    try {
+      const next = applyEdit(machineRef.current, edit);
+      const runtime = createRuntime(next, input);
+      machineRef.current = next;
+      setMachine(next);
+      commit({ runtime, trace: [] });
+      setPresetId('custom');
+      setError(null);
+      return true;
+    } catch (e) {
+      setError((e as Error).message);
+      return false;
+    }
+  }
+  function addState(point: NodePosition) {
+    const states = machineRef.current.states;
+    let i = 0;
+    while (states.includes('q' + i)) i++;
+    const name = 'q' + i;
+    if (edit({ type: 'add-state', name })) {
+      setPositions(prev => ({ ...prev, [name]: point }));
+      selectNode(name);
+    }
+  }
+  function deleteState(name: string) {
+    if (edit({ type: 'remove-state', name })) {
+      setPositions(prev => {
+        const next = { ...prev };
+        delete next[name];
+        return next;
+      });
+      selectNode(machineRef.current.initialState);
+    }
+  }
+  function renameState() {
+    const oldName = selected;
+    const name = nameDraft.trim();
+    if (!oldName) return;
+    if (edit({ type: 'rename-state', oldName, name })) {
+      setPositions(prev => {
+        const next = { ...prev };
+        if (next[oldName]) { next[name] = next[oldName]; delete next[oldName]; }
+        return next;
+      });
+      selectNode(name);
+    }
+  }
+  function connectStates(from: string, to: string) {
+    const current = machineRef.current;
+    const read = current.tapeAlphabet.find(s => !current.transitions.some(t => t.from === from && t.read === s));
+    if (!read) { setError('No available read symbol for ' + from + '; edit or delete a rule first'); return; }
+    const transition: Transition = { from, to, read, write: read, move: 'S' };
+    if (edit({ type: 'add-transition', transition })) {
+      selectNode(from);
+      setRuleDraft(transition);
+      setEditingRule({ from, read });
+    }
+  }
+  function saveRule() {
+    if (!selected) return;
+    const transition = { ...ruleDraft, from: selected };
+    const changed = editingRule
+      ? edit({ type: 'update-transition', ...editingRule, transition })
+      : edit({ type: 'add-transition', transition });
+    if (changed) {
+      setEditingRule(null);
+      setRuleDraft(newRule(selected, machineRef.current));
+    }
+  }
+  function removeRule(t: Transition) {
+    if (edit({ type: 'remove-transition', from: t.from, read: t.read })) {
+      setEditingRule(null);
+      setRuleDraft(newRule(t.from, machineRef.current));
+    }
   }
 
   const runtime = session.runtime;
@@ -206,9 +273,9 @@ export function App() {
           <div className="section-label"><Settings2 size={14}/> MODE</div>
           <div className="mode-switch" role="group" aria-label="Workbench mode">
             <button aria-pressed={mode === 'RUN'} className={mode === 'RUN' ? 'selected' : ''} onClick={() => setMode('RUN')}>RUN</button>
-            <button aria-pressed={mode === 'EDIT'} className={mode === 'EDIT' ? 'selected' : ''} onClick={() => { pause(); setMode('EDIT'); }}>EDIT <span>α</span></button>
+            <button aria-pressed={mode === 'EDIT'} className={mode === 'EDIT' ? 'selected' : ''} onClick={() => { reset(); setMode('EDIT'); }}>EDIT</button>
           </div>
-          {mode === 'EDIT' && <p className="hint">Editor preview: inspect states here. Graph editing follows in TUR-13.</p>}
+          {mode === 'EDIT' && <p className="hint">Double-click the graph to add a node. Shift+drag between nodes to connect. Drag to move.</p>}
         </section>
         <section className="control-section">
           <div className="section-label"><Monitor size={14}/> MACHINE</div>
@@ -222,7 +289,7 @@ export function App() {
           <button className="action secondary full" onClick={() => fileRef.current?.click()}><FileUp size={15}/> Load JSON</button>
           <input ref={fileRef} aria-label="Machine JSON file" type="file" accept=".json,application/json" hidden onChange={e => { const file = e.target.files?.[0]; if (file) void importFile(file); e.target.value = ''; }}/>
           <button className="action secondary full" onClick={downloadJson}><ArrowDownToLine size={15}/> Export JSON</button>
-          <div className="machine-facts">
+          <div className="machine-facts" role="group" aria-label="Machine facts">
             <span>STATES <strong>{machine.states.length}</strong></span>
             <span>RULES <strong>{machine.transitions.length}</strong></span>
             <span>TAPES <strong>01</strong></span>
@@ -237,7 +304,13 @@ export function App() {
       </aside>
       <section className="stage" aria-label="Machine visualization">
         <div className="stage-heading"><div><span className="stage-title">STATE VISUALIZER</span><small>Live graph / single tape</small></div><span className="stage-id">{machine.id ?? 'custom-machine'}</span></div>
-        <CRT theme={theme} machine={machine} state={runtime.state} selected={selected} onSelect={setSelected}/>
+        <CRT theme={theme} machine={machine} state={runtime.state} selected={selected}
+          editable={mode === 'EDIT'} positions={positions} onSelect={selectNode}
+          onAddState={addState} onMoveState={(name, point) => setPositions(prev => ({ ...prev, [name]: point }))}
+          onConnect={connectStates} onDeleteState={deleteState}
+          onMarkAccept={name => {
+            if (edit({ type: 'set-accept', name })) selectNode(name);
+          }}/>
         <div className="stage-footer"><span>CURSOR / SELECT NODE TO INSPECT</span><span>CRT: {themes.find(t => t.key === theme)?.hardware.toUpperCase()}</span></div>
       </section>
       <aside className="side-panel inspector" aria-label="State inspector">
@@ -245,11 +318,63 @@ export function App() {
         <p className="inspector-lead">Machine state</p>
         <div className="state-name">{selected ?? runtime.state}</div>
         <div className="state-kind">{selected === machine.initialState ? 'INITIAL' : selected === machine.acceptState ? 'ACCEPT' : selected === machine.rejectState ? 'REJECT' : 'NORMAL'} STATE</div>
-        <div className="state-list">{machine.states.map(s => <button key={s} className={selected === s ? 'active' : ''} onClick={() => setSelected(s)} aria-label={'Inspect ' + s}>{s}{s === runtime.state && <span className="now">NOW</span>}</button>)}</div>
+        <div className="state-list">{machine.states.map(s => <button key={s} className={selected === s ? 'active' : ''} onClick={() => selectNode(s)} aria-label={'Inspect ' + s}>{s}{s === runtime.state && <span className="now">NOW</span>}</button>)}</div>
+        {mode === 'EDIT' && <div className="editor-panel">
+          <div className="editor-actions">
+            <button className="action secondary" aria-label="Add state" onClick={() => addState({ x: 240, y: 144 })}>+ Add state</button>
+            <button className="action secondary" aria-label="Delete state" disabled={!selected || [machine.initialState, machine.acceptState, machine.rejectState].includes(selected)} onClick={() => { if (selected) deleteState(selected); }}>Delete state</button>
+          </div>
+          <label className="field-label" htmlFor="state-identifier">STATE IDENTIFIER</label>
+          <div className="editor-actions">
+            <input id="state-identifier" aria-label="State identifier" value={nameDraft} onChange={e => setNameDraft(e.target.value)} />
+            <button className="action secondary" aria-label="Rename state" disabled={!selected || !nameDraft.trim() || nameDraft === selected} onClick={renameState}>Rename</button>
+          </div>
+          <div className="role-actions">
+            <button className="action secondary" aria-label="Set initial" disabled={!selected || selected === machine.initialState} onClick={() => { if (selected) edit({ type: 'set-initial', name: selected }); }}>Set initial</button>
+            <button className="action secondary" aria-label="Set accept" disabled={!selected || selected === machine.acceptState} onClick={() => { if (selected) edit({ type: 'set-accept', name: selected }); }}>Set accept</button>
+            <button className="action secondary" aria-label="Set reject" disabled={!selected || selected === machine.rejectState} onClick={() => { if (selected) edit({ type: 'set-reject', name: selected }); }}>Set reject</button>
+          </div>
+          <p className="hint">Halting states cannot have outgoing rules. Delete their rules before assigning a halting role.</p>
+        </div>}
         <div className="rule-heading">OUTGOING TRANSITIONS <span>{currentTransitions.length}</span></div>
         <div className="rules">
-          {currentTransitions.length ? currentTransitions.map((t,i) => <div className="rule" key={i}><div>{t.read} <span>→</span> {t.write} <span>/</span> {t.move}</div><small>TO {t.to}</small></div>) : <p className="hint">No outgoing transitions. This may be a halting state.</p>}
+          {currentTransitions.length ? currentTransitions.map((t,i) => <div className="rule" key={i}>
+            <div>{t.read} <span>→</span> {t.write} <span>/</span> {t.move}</div><small>TO {t.to}</small>
+            {mode === 'EDIT' && <div className="rule-actions">
+              <button aria-label={'Edit rule ' + t.from + ' ' + t.read} onClick={() => { setEditingRule({ from: t.from, read: t.read }); setRuleDraft({ ...t }); }}>Edit</button>
+              <button aria-label={'Delete rule ' + t.from + ' ' + t.read} onClick={() => removeRule(t)}>Delete</button>
+            </div>}
+          </div>) : <p className="hint">No outgoing transitions. This may be a halting state.</p>}
         </div>
+        {mode === 'EDIT' && selected && ![machine.acceptState, machine.rejectState].includes(selected) && <div className="rule-editor">
+          <div className="rule-heading">{editingRule ? 'EDIT TRANSITION' : 'NEW TRANSITION'}</div>
+          <div className="rule-fields">
+            <label>READ
+              <select aria-label="Transition read" value={ruleDraft.read} onChange={e => setRuleDraft(prev => ({ ...prev, read: e.target.value }))}>
+                {machine.tapeAlphabet.map(symbol => <option key={symbol} value={symbol}>{symbol}</option>)}
+              </select>
+            </label>
+            <label>WRITE
+              <select aria-label="Transition write" value={ruleDraft.write} onChange={e => setRuleDraft(prev => ({ ...prev, write: e.target.value }))}>
+                {machine.tapeAlphabet.map(symbol => <option key={symbol} value={symbol}>{symbol}</option>)}
+              </select>
+            </label>
+            <label>MOVE
+              <select aria-label="Transition move" value={ruleDraft.move} onChange={e => setRuleDraft(prev => ({ ...prev, move: e.target.value as Transition['move'] }))}>
+                <option value="L">L</option><option value="R">R</option><option value="S">S</option>
+              </select>
+            </label>
+            <label className="destination-field">TO
+              <select aria-label="Transition destination" value={ruleDraft.to} onChange={e => setRuleDraft(prev => ({ ...prev, to: e.target.value }))}>
+                {machine.states.map(name => <option key={name} value={name}>{name}</option>)}
+              </select>
+            </label>
+          </div>
+          <div className="editor-actions">
+            <button className="action primary" aria-label={editingRule ? 'Save rule' : 'Add rule'} onClick={saveRule}>{editingRule ? 'Save rule' : '+ Add rule'}</button>
+            {editingRule && <button className="action secondary" aria-label="Cancel rule edit" onClick={() => { setEditingRule(null); setRuleDraft(newRule(selected, machine)); }}>Cancel</button>}
+          </div>
+        </div>}
       </aside>
       <section className="tape-section" aria-label="Tape view">
         <div className="tape-heading"><span>TAPE / INFINITE IN BOTH DIRECTIONS</span><span>HEAD INDEX <strong>{runtime.head}</strong></span></div>

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import '@testing-library/jest-dom/vitest';
 import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { App } from './App';
 
@@ -70,5 +70,59 @@ describe('Turin web alpha user journeys', () => {
     expect(screen.getByRole('button', { name: 'Inspect findSeparator' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Step' }));
     expect(screen.getByText('/1 EVENTS')).toBeInTheDocument();
+  });
+
+  it('creates states and transitions in EDIT, then runs the edited machine', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: /EDIT/ }));
+    await user.click(screen.getByRole('button', { name: 'Add state' }));
+    expect(screen.getByRole('textbox', { name: 'State identifier' })).toHaveValue('q0');
+    await user.click(screen.getByRole('button', { name: 'Set initial' }));
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Transition destination' }), 'accept');
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Transition read' }), '1');
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Transition write' }), '1');
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Transition move' }), 'S');
+    await user.click(screen.getByRole('button', { name: 'Add rule' }));
+    await user.click(screen.getByRole('button', { name: 'RUN' }));
+    const input = screen.getByRole('textbox', { name: 'Input string' });
+    await user.clear(input);
+    await user.type(input, '1');
+    await user.click(screen.getByRole('button', { name: 'Step' }));
+    expect(screen.getByText('ACCEPTED')).toBeInTheDocument();
+    expect(screen.getByText('/1 EVENTS')).toBeInTheDocument();
+  });
+
+  it('prevents duplicate rules without corrupting the executable machine', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: /EDIT/ }));
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Transition read' }), '1');
+    await user.click(screen.getByRole('button', { name: 'Add rule' }));
+    expect(screen.getByRole('alert')).toHaveTextContent(/duplicate transition/i);
+    expect(within(screen.getByRole('group', { name: 'Machine facts' })).getByText('6')).toBeInTheDocument();
+  });
+
+  it('renames and removes a normal state and protects special states', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: /EDIT/ }));
+    expect(screen.getByRole('button', { name: 'Delete state' })).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: 'Add state' }));
+    const identifier = screen.getByRole('textbox', { name: 'State identifier' });
+    await user.clear(identifier);
+    await user.type(identifier, 'work');
+    await user.click(screen.getByRole('button', { name: 'Rename state' }));
+    expect(screen.getByRole('button', { name: 'Inspect work' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Delete state' }));
+    expect(screen.queryByRole('button', { name: 'Inspect work' })).not.toBeInTheDocument();
+  });
+
+  it('creates nodes by double-clicking the empty graph in edit mode', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: /EDIT/ }));
+    fireEvent.doubleClick(screen.getByTestId('graph-background'), { clientX: 160, clientY: 120 });
+    expect(screen.getByRole('button', { name: 'Inspect q0' })).toBeInTheDocument();
   });
 });

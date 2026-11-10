@@ -228,3 +228,6 @@ export function tapeCells(runtime: Runtime, blank: string, radius = 7): Array<{ 
   }
   return result;
 }
+
+export { applyEdit } from './editor';
+export type { MachineEdit } from './editor';
