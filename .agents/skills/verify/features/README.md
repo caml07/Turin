@@ -1,0 +1,16 @@
+# Turin / Verification feature map
+
+**Estado:** Alfa 0.1 — React + core puro + CLI. Este indice describe
+comportamientos implementados, no el backlog futuro.
+
+| Feature | Superficie | Prueba automatizada |
+| --- | --- | --- |
+| [Ejecutar en web](web-execution.md) | React | `scripts/smoke-browser.sh` + `App.test.tsx` |
+| [CLI ASCII](cli.md) | Node | `pnpm smoke` + `format.test.ts` |
+| [Importar / seleccionar maquina](machine-loading.md) | React | `App.test.tsx` y recorrido manual de upload |
+| [CRT y responsive](hardware-themes.md) | React | `scripts/smoke-browser.sh` |
+| [Validacion y detenciones](validation.md) | Core + web/CLI | `pnpm test` + `pnpm smoke` |
+
+Para una verificacion completa: `pnpm verify` y después
+`bash scripts/smoke-browser.sh <browser-key>`. Los tests no sustituyen
+probar una instalacion Tauri cuando esa superficie exista.

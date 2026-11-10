@@ -5,10 +5,15 @@ con interfaz web y ejecucion ASCII en terminal.
 
 ## Estado
 
-**Planificacion.** El repositorio Git existe, pero todavia no hay codigo de
-aplicacion ni dependencias instaladas. React + Vite es la direccion
-aprobada para la web y el futuro escritorio Tauri 2 (Windows/Linux).
-Node.js es candidato para la CLI ASCII independiente.
+**Alpha 0.1 implementada:** motor determinista de una cinta en TypeScript,
+validacion JSON, traza, limites de pasos, CLI ASCII independiente y web
+React + Vite con cinta, controles, estados, selector de presets y cuatro
+marcos CRT fotograficos. El motor y las dos interfaces se prueban con
+Vitest y recorridos reales de terminal y navegador.
+
+**Todavia pendiente:** preset de multiplicacion, editor visual de estados
+completo, multicinta y aplicacion/instaladores Tauri 2. Esta alfa **no**
+representa el 100% de la rubrica docente.
 
 **Entrega obligatoria:** motor de una cinta basado en la 7-tupla formal,
 definiciones JSON, UI web, ASCII/CLI, traza, limite de pasos y presets.
@@ -19,6 +24,7 @@ solo despues de cumplir los requisitos evaluados.
 
 - [Contexto integral para el equipo y agentes de IA](context.md)
 - [Roadmap de 7 dias: tickets, dependencias, gates y pruebas](docs/roadmap.md)
+- [Skill verify local: tests, browser/CLI smoke, evidencia](.agents/skills/verify/SKILL.md)
 - [Contexto de producto y restricciones](PRODUCT.md)
 - [Registro de la fase 0](docs/phase-0.md)
 - [Asignacion de la profesora y rubrica](docs/assignment.md)
@@ -39,11 +45,41 @@ solo despues de cumplir los requisitos evaluados.
 - [ADR-0003: multicinta como extension diferida](docs/adr/0003-multicinta.md)
 - [ADR-0004: Tauri 2, tres interfaces y ventana redimensionable](docs/adr/0004-tauri-desktop.md)
 
-## Desarrollo
+## Desarrollo de la alfa
 
-No hay comandos de instalacion ni ejecucion todavia: se definiran al
-implementar el motor, la web, la CLI y la distribucion Tauri. Un
-instalador Windows no existe todavia. Los commits son manuales.
+Requiere Node.js de una rama compatible con Vitest (22.12+, 24 o 26+;
+probado con Node 26.13) y pnpm (probado con 12.17). Desde la raiz:
+
+```bash
+pnpm install --frozen-lockfile
+pnpm verify
+pnpm dev
+```
+
+`pnpm dev` abre Vite en `http://127.0.0.1:5173/`. Para ejecutar la CLI
+sin navegador, primero compilarla y cargar una maquina:
+
+```bash
+pnpm build:cli
+node apps/cli/dist/cli.mjs --machine presets/binary-increment.json --input 1011 --mode run
+node apps/cli/dist/cli.mjs --machine presets/busy-beaver-2.json --input '' --mode step
+```
+
+Los presets implementados en la alfa son **Binary increment** y
+**Busy Beaver (2 states)**; estan en `presets/`. El incremento de `1011`
+debe producir `1100` y Busy Beaver debe detenerse despues de 6 pasos
+dejando `1111` sobre la cinta.
+
+**Verificacion reproducible:** `pnpm verify` ejecuta tests, typecheck,
+builds y smoke CLI. Para smoke del navegador con una instancia existente
+de `terminal-browser`, buscar la key con `terminal-browser ls --all`
+y ejecutar `bash scripts/smoke-browser.sh <browser-key>`. El helper usa
+servidor/puerto y pestaña temporales, guarda capturas y limpia los recursos
+que creo. Ver [skill verify](.agents/skills/verify/SKILL.md) y su
+[mapa de features](.agents/skills/verify/features/README.md).
+
+No hay instalador Windows o Tauri aun; los commits y merges se realizan
+manualmente.
 
 ## Creditos e inspiracion
 

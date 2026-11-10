@@ -1,12 +1,28 @@
 # Turin — Roadmap de implementacion (7 dias objetivo)
 
 **Tipo:** Change / plan de ejecucion basado en requisitos y decisiones
-**Estado:** preparado para implementacion, **no ejecutado**
+**Estado:** en ejecucion; alpha web/CLI funcional, P0 todavia incompleto
 **Actualizado:** 2026-11-09
 **Equipo:** dos desarrolladores (usuario y Josue) + asistencia de IA
 **Contexto operativo:** [../context.md](../context.md) · **Plan original:** [plan.md](plan.md)
 
 > **Objetivo:** conseguir una version **academicamente evaluable** en aproximadamente siete dias de trabajo coordinado. Es una meta, **no una estimacion garantizada**. El plazo docente comunicado es de unas tres semanas (aprox. 2026-11-30, por confirmar); el margen sobrante debe reservarse para integracion, pruebas reales de Windows y pulido. No anteponer efectos esteticos a la semantica de Turing.
+
+### Snapshot de la alfa (2026-11-09)
+
+Ya existe `packages/core` (Turing determinista de una cinta), `apps/cli`
+(ASCII independiente), `apps/web` (React/Vite), contrato JSON, incremento
+binario y Busy Beaver 2. El navegador muestra cinta, cabezal, estados,
+Play/Pause/Step/Reset/Speed/Nmax, import/export de JSON, inspector
+de lectura y cuatro temas CRT fotograficos. Las pruebas unitarias, build
+y recorridos reales estan definidos en la
+[skill verify](../.agents/skills/verify/SKILL.md).
+
+**No logrado aun:** multiplicacion (tercer preset), editor grafico
+editable como Evan Wallace, Tauri/instaladores, multicinta y QA final
+contra los 100 puntos de rubrica. El grafo en EDIT es un **preview de
+inspeccion**, no un editor de transiciones. No marcar P0 completo hasta
+que la multiplicacion y toda la demo docente pasen.
 
 ## 1. Marco de decisiones
 
