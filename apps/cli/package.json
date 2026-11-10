@@ -1,0 +1,9 @@
+{
+  "name": "@turin/cli",
+  "version": "0.1.0-alpha",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@turin/core": "workspace:*"
+  }
+}
