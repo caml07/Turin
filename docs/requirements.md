@@ -53,9 +53,13 @@ la rubrica de una cinta y las dos interfaces.
 | FRD-13 | Docente | Distinguir estados de aceptacion/rechazo y registrar trazas completas |
 | FRD-14 | Equipo | Crear y editar visualmente estados y transiciones; no exigido por la rubrica |
 | FRD-15 | Equipo | Configurar varias cintas y transiciones con tuplas de lecturas/escrituras/movimientos |
+| FRD-16 | Equipo | Abrir el mismo frontend React en navegador y en aplicacion desktop Tauri 2 |
+| FRD-17 | Equipo | Cambiar libremente el tamano de la ventana desktop sin deformar monitores CRT ni ocultar controles esenciales |
+| FRD-18 | Equipo | Abrir y exportar JSON mediante mecanismo adecuado a cada plataforma, sin acoplar el motor a Tauri |
 
 **Orden de prioridad:** FRD-01 a FRD-13 son el minimo para cubrir la
-asignacion. FRD-14 y FRD-15 son extensiones, pendientes de esfuerzo y plazo.
+asignacion. FRD-14 a FRD-18 son extensiones del equipo, pendientes de
+implementacion y pruebas. Desktop no sustituye la UI web ni la CLI.
 Una forma manual de editar JSON cumple mejor la configuracion requerida que
 un grafo visual sin las dos interfaces solicitadas.
 
@@ -75,6 +79,9 @@ un grafo visual sin las dos interfaces solicitadas.
 | CA-10 | Maquina que no se detiene | Ejecutar con `Nmax` | Termina por limite e informa que no es rechazo |
 | CA-11 | `presets.json` con tres ejemplos | Ejecutar casos preparados | Resultados y trazas son reproducibles |
 | CA-12 | Maquina con pasos ejecutados | Reset | Cinta, cabezal, estado y contador vuelven al inicio |
+| CA-13 (equipo) | UI Tauri con cualquier tema | Redimensionar ventana | Los marcos se mantienen sin distorsion y el contenido sigue accesible |
+| CA-14 (equipo) | Misma maquina/input/Nmax | Ejecutar en web, desktop y CLI | Coinciden las transiciones, trazas y resultado |
+| CA-15 (equipo) | Maquina cargada y modificada | Exportar/importar JSON en web o Tauri | Se conserva definicion valida; la app funciona offline sin un servidor |
 
 **Requisitos de calidad y operacion:** [NFR](non-functional-requirements.md).
 
@@ -94,7 +101,8 @@ futuro deseado por el equipo.
 - [ ] Decidir cuando implementar multicinta como extension.
 - [ ] Revisar los criterios de aceptacion con el equipo.
 
-**Aprobacion:** pendiente del equipo. Los FRD con origen Docente estan
+**Aprobacion:** pendientes criterios de implementacion. La direccion
+Tauri 2 se aprobo en [ADR-0004](adr/0004-tauri-desktop.md). Los FRD con origen Docente estan
 basados en el documento [asignado](assignment.md); las extensiones no.
 
 ## Fuentes

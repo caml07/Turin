@@ -174,6 +174,13 @@ una simulacion forzada 16:9. **No se estiraran las fotos** para llenar
 el viewport: cada chasis conserva su geometria y escala; el simulador
 se organizara dentro de la ventana visible.
 
+En el destino desktop **Tauri 2**, la ventana externa si podra
+redimensionarse libremente: **4:3 se refiere a la pantalla del monitor
+fotografiado, no al aspect ratio obligatorio de la ventana nativa**.
+En tamaños reducidos, la UI interna usara paneles colapsables,
+scroll local y zoom del grafo en vez de escalar todo el texto.
+Ver [ADR-0004](adr/0004-tauri-desktop.md).
+
 Las fotografias reales, licencias y creditos estan documentados en
 [assets/frames/photographic/](../assets/frames/photographic/README.md).
 El contact sheet provisional se guarda en

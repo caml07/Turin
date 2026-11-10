@@ -4,16 +4,18 @@
 
 ## Platform
 
-web
+web + desktop (Tauri 2) + CLI ASCII
 
 ## Stack
 
-React + Vite son la direccion preferida para el visor web, expresada por el
-equipo. No estan instalados. La interfaz ASCII/CLI es una entrega obligatoria;
+React + Vite son la direccion aprobada para el frontend comun del navegador
+y de Tauri 2 en Windows/Linux. La capa desktop es adicional y aun no esta
+implementada. La interfaz ASCII/CLI es una entrega obligatoria separada;
 el runtime compartido con el motor aun se decide (Node.js es candidato).
 
-El build web puede publicarse como archivos estaticos; eso no elimina la
-obligacion de entregar la CLI.
+El build web puede publicarse como archivos estaticos; Tauri lo aloja en
+una ventana nativa sin sustituir el navegador. Ninguno elimina la
+obligacion de entregar la CLI. Ver [ADR-0004](docs/adr/0004-tauri-desktop.md).
 
 ## Users
 
@@ -77,18 +79,26 @@ inmediatamente encima de la cinta. No podra cambiarse durante una
 ejecucion activa; Reset restaurara el estado inicial usando la cadena
 configurada. Los simbolos se validaran contra el alfabeto de entrada.
 
+El escritorio Tauri tendra ventana libremente redimensionable, sin fijar
+el aspect ratio de la ventana: **las pantallas fotografiadas CRT conservan
+su geometria 4:3**, y los paneles internos se reorganizan con el
+espacio disponible. Las cuatro carcasas cambiaran junto a su paleta;
+la simulacion no se reiniciara al cambiar el tema.
+
 No hay logotipo ni fuente final aprobados. La identidad TUI/CRT, las
 paletas y su aplicacion al marco exterior ya se acordaron; el sistema
 visual completo sigue en planificacion.
 
 ## Evidence on Hand
 
+- [Contexto consolidado de Turin](context.md) y [roadmap de 7 dias](docs/roadmap.md)
 - [Asignacion docente](docs/assignment.md)
 - [FRD](docs/requirements.md), [NFR](docs/non-functional-requirements.md)
 - [Investigacion visual](docs/design-research.md)
 - [Sketch de interfaz y previews exploratorios](docs/design-sketch-01.md)
 - [Referencias fotograficas y licencia de los cuatro monitores](assets/frames/photographic/README.md)
 - [Exploraciones SVG anteriores (no aprobadas)](assets/frames/README.md)
+- [ADR-0004: escritorio Tauri 2 y layout responsive](docs/adr/0004-tauri-desktop.md)
 
 ## Product Principles
 

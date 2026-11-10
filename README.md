@@ -6,8 +6,9 @@ con interfaz web y ejecucion ASCII en terminal.
 ## Estado
 
 **Planificacion.** El repositorio Git existe, pero todavia no hay codigo de
-aplicacion ni dependencias instaladas. Se leyo la rubrica docente; React es
-la direccion preferida para la web y Node.js se contempla para la CLI.
+aplicacion ni dependencias instaladas. React + Vite es la direccion
+aprobada para la web y el futuro escritorio Tauri 2 (Windows/Linux).
+Node.js es candidato para la CLI ASCII independiente.
 
 **Entrega obligatoria:** motor de una cinta basado en la 7-tupla formal,
 definiciones JSON, UI web, ASCII/CLI, traza, limite de pasos y presets.
@@ -16,6 +17,8 @@ solo despues de cumplir los requisitos evaluados.
 
 ## Documentacion
 
+- [Contexto integral para el equipo y agentes de IA](context.md)
+- [Roadmap de 7 dias: tickets, dependencias, gates y pruebas](docs/roadmap.md)
 - [Contexto de producto y restricciones](PRODUCT.md)
 - [Registro de la fase 0](docs/phase-0.md)
 - [Asignacion de la profesora y rubrica](docs/assignment.md)
@@ -34,11 +37,13 @@ solo despues de cumplir los requisitos evaluados.
 - [ADR-0001: web local y React](docs/adr/0001-web-react.md)
 - [ADR-0002: motor independiente](docs/adr/0002-motor-independiente.md)
 - [ADR-0003: multicinta como extension diferida](docs/adr/0003-multicinta.md)
+- [ADR-0004: Tauri 2, tres interfaces y ventana redimensionable](docs/adr/0004-tauri-desktop.md)
 
 ## Desarrollo
 
-No hay comandos de instalacion ni ejecucion todavia: se definiran una vez
-acordado el alcance. Los commits son manuales.
+No hay comandos de instalacion ni ejecucion todavia: se definiran al
+implementar el motor, la web, la CLI y la distribucion Tauri. Un
+instalador Windows no existe todavia. Los commits son manuales.
 
 ## Creditos e inspiracion
 

@@ -41,7 +41,9 @@ JavaScript vs TypeScript aun no se ha decidido.
 
 ## Sustituye o es sustituido por
 
-Ninguno.
+Ninguno. [ADR-0004](0004-tauri-desktop.md) complementa esta decision:
+el frontend React + Vite se reutilizara tambien en el ejecutable
+Tauri 2, pero la version web sigue siendo independiente y obligatoria.
 
 ## Fuentes revisadas (2026-11-07)
 

@@ -4,16 +4,24 @@
 **Estado:** borrador alineado con rubrica docente
 **Fecha:** 2026-11-07
 **Fuente:** [Asignacion](assignment.md)
+**Ejecucion acelerada:** [roadmap de 7 dias](roadmap.md)
+con tickets rastreables a FRD/NFR/ADR, prioridades y gates. Este plan
+preserva el desglose original de fases.
 **Requisitos:** [FRD](requirements.md) y [NFR](non-functional-requirements.md)
 **Decisiones:** [ADR-0001](adr/0001-web-react.md),
 [ADR-0002](adr/0002-motor-independiente.md),
-[ADR-0003](adr/0003-multicinta.md)
+[ADR-0003](adr/0003-multicinta.md),
+[ADR-0004](adr/0004-tauri-desktop.md)
 
 ## Objetivo
 
 Entregar el **simulador multi-interfaz** que pide la profesora: maquina de
 Turing **de una cinta**, definiciones JSON, motor reutilizable, web y terminal
 ASCII, ejecucion controlada, traza y tres presets comprobados.
+
+El equipo aprobo **Tauri 2** para distribuir, ademas, una GUI instalable en
+Windows y Linux sobre el mismo frontend React + Vite. Es un objetivo de
+producto adicional, no una sustitucion de la web/CLI academicas.
 
 **No confundir multi-interfaz con multicinta.** El editor de estados y las
 maquinas con varias cintas son mejoras que queremos, pero no pueden desplazar
@@ -25,6 +33,10 @@ las tareas evaluadas (ver [ADR-0003](adr/0003-multicinta.md)).
 
 Despues de aprobar esos hitos: `7 Editor visual -> 8 Multicinta` (opcionales).
 Las pruebas del motor se ejecutan sin navegador ni terminal.
+
+La **pista D (desktop)** se ejecutara sobre el frontend funcional, despues
+de validar web y CLI y sin bloquear los hitos de la rubrica. Se documenta
+mas abajo sin renumerar las fases acordadas.
 
 ## Fase 0 - Repositorio [HECHA]
 
@@ -88,6 +100,8 @@ Las pruebas del motor se ejecutan sin navegador ni terminal.
 | 4.3 | Play, Pause, Step, Reset y selector de velocidad | Controles reproducibles, pausa no pierde estado |
 | 4.4 | Mostrar panel de traza en tiempo real | Igual a la traza del motor y CLI |
 | 4.5 | Cargar JSON y seleccionar preset | No se requiere editar codigo para ejecutar |
+| 4.6 | Preparar layout responsive para marcos fotograficos 4:3 | En viewport reducido no se deforma la carcasa ni se ocultan funciones evaluadas |
+| 4.7 | Mantener UI independiente del runtime Tauri | Build web abre sin librerias ni APIs nativas |
 
 **Salida:** ambas interfaces cumplen el comportamiento docente.
 
@@ -137,6 +151,26 @@ se instalara sin revisar el alcance y el tiempo.
 | 8.3 | Mostrar k cintas y ampliar editor de reglas | Maquina de dos cintas se ejecuta sin codigo manual |
 | 8.4 | Compatibilidad hacia atras con JSON de una cinta | Todos los presets de la profesora siguen funcionando |
 
+## Pista D - Aplicacion de escritorio Tauri 2 [APROBADA, PENDIENTE]
+
+**Origen:** decision del equipo, no requisito docente.
+**Dependencias:** core independiente, CLI ASCII y frontend React/Vite funcional.
+Ver [ADR-0004](adr/0004-tauri-desktop.md).
+
+| ID | Tarea | Verificacion |
+|---|---|---|
+| D.1 | Agregar el shell Tauri 2 sin mover el core a Rust | Web y CLI continuan funcionando sin Tauri |
+| D.2 | Configurar ventana redimensionable y definir minWidth/minHeight despues de pruebas | La carcasa 4:3 no se estira; grafo, cinta y controles siguen accesibles |
+| D.3 | Adaptar load/export de JSON mediante dialogos y archivos con permisos minimos | Web mantiene input/descarga; Tauri abre y guarda archivos locales |
+| D.4 | Probar las cuatro carcasas y cambiar paleta preservando runtime | No cambia el resultado ni la traza por cambiar aspecto/tema |
+| D.5 | Crear instalador Windows con runner Windows GitHub Actions | NSIS instalable y probado en Windows 10/11 x64, WebView2 contemplado |
+| D.6 | Validar empaquetado y ejecucion Linux | App Linux comprobada; prerequisitos documentados |
+| D.7 | Pruebas de consistencia en tres superficies y sin red | Web, Tauri y CLI comparten resultados; app instalada funciona offline |
+
+**Nota de distribucion:** ejecucion offline no implica instalacion offline:
+el instalador de Windows puede requerir WebView2, segun configuracion.
+No se iniciara la pista D con un instalador prometido y sin un frontend real.
+
 ## Riesgos
 
 | Riesgo | Mitigacion |
@@ -147,6 +181,9 @@ se instalara sin revisar el alcance y el tiempo.
 | Turing no se detiene | `Nmax` y pausa; no etiquetar el limite como rechazo |
 | Preset de multiplicacion ambiguo | Acordar codificacion de entrada y salida |
 | Diferencias entre interfaces | Web y CLI comparten core y eventos de traza |
+| Tauri desplaza el requisito de dos interfaces | Primero completar web y CLI; desktop se agrega despues |
+| Ventana demasiado pequena para el CRT y los paneles | Responsive interno, sidebars colapsables y minimo usable probado |
+| Instalador Windows no funciona en otra plataforma | Compilar/probar en runner Windows; evaluar WebView2 y firma |
 
 ## Pendientes
 
@@ -154,5 +191,7 @@ se instalara sin revisar el alcance y el tiempo.
 - [ ] Confirmar con profesora tercer preset Busy Beaver.
 - [ ] Decidir JS o TypeScript y runtime.
 - [ ] Confirmar tiempo disponible para editor visual y multicinta.
+- [ ] Para Tauri: decidir tamaños minimos, administrador de paquetes,
+      identificador desktop y formato de distribucion Linux al implementar.
 
 **Proxima accion:** cerrar Fase 1 antes de programar.
