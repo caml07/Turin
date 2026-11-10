@@ -31,8 +31,8 @@ revert or stage it without inspecting Git status.
 - Web and CLI consume the same core. Their trace and result must agree.
 - ACCEPT, REJECT, UNDEFINED, and STEP-LIMIT are distinct outcomes. Hitting
   Nmax is not mathematical rejection.
-- Imported JSON must be validated before execution. The graph's EDIT mode in
-  Alpha 0.1 is a preview/inspector, not the full Evan Wallace-style editor.
+- Imported JSON must be validated before execution. EDIT supports real state
+  and transition changes; advanced edge inspection is still pending.
 - No UI polish or desktop packaging may displace mandatory web + ASCII CLI,
   the three presets, and rubric-level QA.
 

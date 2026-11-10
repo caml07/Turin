@@ -10,11 +10,16 @@
 | --- | --- | --- |
 | Motor | 7-tupla determinista, cinta bilateral, L/R/S, traza y Nmax | Tests del core y CLI |
 | JSON | Importar, validar y exportar definiciones de una cinta | Vitest y smoke web |
-| Presets | Incremento binario, Busy Beaver 2, multiplicacion unaria no negativa | Tests + CLI/web |
+| Presets | Incremento binario, Busy Beaver 2, multiplicacion unaria no negativa y template Empty | Tests + CLI/web |
 | CLI | Ejecucion ASCII independiente en modos step/run | `pnpm smoke` |
 | Web | Cinta, cabezal, estado, log, Play/Pause/Step/Reset/Speed | Vitest + navegador |
 | Diseño | Los 4 temas fotograficos (Phosphor/Amber/Ice/Paper), responsive | Chromium y terminal-browser |
 | Editor basico | Agregar, renombrar, eliminar y mover estados; Shift+drag conecta; inspector de reglas READ/WRITE/MOVE; cambiar q0/accept/reject | Vitest y pruebas E2E |
+
+**Correccion del editor:** Delete state funciona sobre estados ordinarios
+y especiales. El motor reasigna los roles obligatorios sin perder la
+validez de la 7-tupla y muestra un aviso en el inspector. EDIT permite
+seguir modificando el automata con una entrada invalida; RUN no la acepta.
 
 **Importante:** El editor altera definiciones JSON reales mediante
 `applyEdit` (con validacion de determinismo). Al volver a RUN se simula
@@ -29,7 +34,7 @@ Desde la raiz del proyecto, con Node 22.12+ (o 24/26) y pnpm:
 pnpm install --frozen-lockfile
 pnpm verify               # Vitest, tipos, build, CLI smoke
 pnpm exec playwright install chromium
-pnpm test:e2e             # 5 recorridos de navegador headless
+pnpm test:e2e             # 9 recorridos de navegador headless
 ```
 
 Para comprobar affordances en un navegador terminal real abierto:
@@ -43,7 +48,7 @@ El driver usa un puerto y una pestaña **propios**, genera capturas y cierra
 solamente esos recursos. La evidencia queda en
 `.verification/evidence/`, ignorada por Git.
 
-**Ultima corrida local:** 46 pruebas Vitest aprobadas; 5/5 escenarios
+**Ultima corrida local:** 51 pruebas Vitest aprobadas; 9/9 escenarios
 Playwright aprobados; el recorrido en terminal-browser aprobo
 incremento, Busy Beaver, multiplicacion, creacion/ejecucion en editor,
 doble clic sobre grafo, cambio CRT y pantalla de 390 px. Un resultado de
@@ -57,7 +62,7 @@ Linux/Chromium no acredita prueba en Windows ni empaquetado Tauri.
 - El preset de multiplicacion usa `1^a#1^b` para **enteros no negativos**;
   multiplicacion con signo o representacion binaria no estan definidas.
 - El requisito academico de un `presets.json` agregado debe contrastarse
-  con el docente: ahora existen tres archivos en `presets/` y selector
+  con el docente: ahora existen tres maquinas de demostracion en `presets/` y selector
   web/CLI; no hay un archivo agregado con ese nombre.
 - No hay contenedor Tauri 2, instaladores Windows/Linux ni tests reales
   de dichas distribuciones. Multicinta sigue diferida por ADR-0003.

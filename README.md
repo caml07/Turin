@@ -16,6 +16,10 @@ estados, conectar por Shift+drag, editar transiciones READ/WRITE/MOVE y
 asignar roles especiales. Las reglas se validan con el mismo motor
 determinista. Las interacciones avanzadas (inspector contextual de enlaces,
 exportacion de diagramas y pulido del grafo) quedan para una fase posterior.
+Al borrar un estado inicial, de aceptacion o de rechazo, Turin reasigna
+su funcion a otro estado valido (o crea un reemplazo). El inspector
+explica el cambio. Los errores de INPUT ya no bloquean la edicion;
+solo impiden ejecutar la maquina.
 
 **Todavia pendiente:** pulido del editor avanzado, multicinta y
 aplicacion/instaladores Tauri 2. Esta alfa **no**
@@ -72,17 +76,19 @@ pnpm build:cli
 node apps/cli/dist/cli.mjs --machine presets/binary-increment.json --input 1011 --mode run
 node apps/cli/dist/cli.mjs --machine presets/busy-beaver-2.json --input '' --mode step
 node apps/cli/dist/cli.mjs --machine presets/unary-multiplication.json --input '11#111' --mode run
+node apps/cli/dist/cli.mjs --machine presets/empty.json --input '' --mode run
 ```
 
 La alfa incluye **Binary increment**, **Busy Beaver (2 states)** y
-**Unary multiplication**. El incremento de `1011` debe producir `1100`,
+**Unary multiplication**, ademas de **Empty / new machine**, un template
+sin reglas que abre directamente el modo EDIT. El incremento de `1011` debe producir `1100`,
 Busy Beaver debe detenerse despues de 6 pasos dejando `1111`, y
 `11#111` debe producir `111111` (2 x 3), a traves de 145 transiciones
 de la maquina. La [convencion unaria](presets/README.md) representa
 enteros no negativos; la notacion de enteros con signo no se ha acordado.
 
 **Verificacion reproducible:** `pnpm verify` ejecuta tests, typecheck,
-builds y smoke CLI; `pnpm verify:full` agrega 5 recorridos E2E Playwright
+builds y smoke CLI; `pnpm verify:full` agrega 9 recorridos E2E Playwright
 (instalar Chromium una vez con `pnpm exec playwright install chromium`).
 Para smoke del navegador con una instancia existente
 de `terminal-browser`, buscar la key con `terminal-browser ls --all`

@@ -7,9 +7,21 @@ en JavaScript para producir resultados: el motor universal lee
 
 | Preset | Entrada de ejemplo | Salida | Parada |
 | --- | --- | --- | --- |
+| Empty / new machine | cadena vacia | cadena vacia | UNDEFINED / 0 pasos, hasta agregar reglas |
 | Binary increment | `1011` | `1100` | ACCEPTED / 8 pasos |
 | Busy Beaver (2 estados) | cadena vacia | `1111` | ACCEPTED / 6 pasos |
 | Unary multiplication | `11#111` | `111111` | ACCEPTED / 145 pasos |
+
+## Empty / new machine
+
+`empty.json` inicia sin transiciones y con los tres estados formales
+obligatorios (`q0`, `accept` y `reject`). Abrirlo desde la web activa
+EDIT para crear estados y reglas; ejecutarlo sin reglas termina en
+UNDEFINED de forma segura. No es un fallo del simulador.
+
+Los tres roles deben seguir existiendo. Si se borra un estado especial,
+el editor lo reasigna a un estado disponible o crea uno nuevo; no elimina
+los componentes obligatorios de la 7-tupla.
 
 ## Multiplicacion unaria
 

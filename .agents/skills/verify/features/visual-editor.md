@@ -8,6 +8,8 @@
 - Asignar inicial, aceptacion y rechazo sin quebrar la 7-tupla.
 - Inspector permite añadir/editar/borrar reglas READ/WRITE/MOVE.
 - Duplicados deterministas devuelven error visible; no alteran la maquina.
+- Delete state acepta estados especiales, reasignando su rol de forma segura.
+- La entrada invalida bloquea RUN, pero no cambios en EDIT.
 - MODE RUN ejecuta las transiciones creadas; PLAY/STEP conservan semantica.
 
 ## Recorrido reproducible (interfaz)
@@ -20,6 +22,9 @@
 6. Volver a EDIT. Usar doble clic en el fondo para añadir `q1`.
 7. Mover un nodo con el puntero y crear enlace con Shift+drag.
 8. Intentar duplicar regla y comprobar error de determinismo.
+9. Desde Binary increment, borrar `scan` (estado inicial); comprobar
+   que `carry` toma el rol inicial y desaparecen las reglas asociadas.
+10. Elegir `Empty / new machine`; agregar una regla y ejecutarla.
 
 ## Tests
 

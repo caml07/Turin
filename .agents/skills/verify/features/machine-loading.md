@@ -2,7 +2,7 @@
 
 ## Sub-features
 
-- Seleccionar Binary increment, Busy Beaver 2 o Unary multiplication desde PRESET.
+- Seleccionar Empty / new machine, Binary increment, Busy Beaver 2 o Unary multiplication desde PRESET.
 - Importar un JSON de maquina con Load JSON.
 - Exportar la definicion actual.
 - Mostrar errores al cargar maquina invalida.
@@ -33,5 +33,6 @@ Event Terminal sin crash ni ejecucion ficticia.
 ## Gotchas
 
 La importacion JSON en el alfa es web File API, no dialogo Tauri.
-El editor de reglas arrastrables no existe todavia; no afirmar que se
-pueden crear automatas desde el grafo en esta fase.
+Empty contiene tres estados obligatorios y ninguna regla. El editor
+permite construir una maquina valida con el inspector o gestos del grafo;
+no tiene seleccion contextual avanzada de aristas.
