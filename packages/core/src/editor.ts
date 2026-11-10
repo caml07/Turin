@@ -44,12 +44,34 @@ export function applyEdit(machine: Machine, edit: MachineEdit): Machine {
       break;
     }
     case 'remove-state': {
-      if ([next.initialState, next.acceptState, next.rejectState].includes(edit.name)) {
-        throw new Error('Cannot delete a special initial/accept/reject state');
-      }
       if (!next.states.includes(edit.name)) throw new Error('Unknown state: ' + edit.name);
+      const role = edit.name === next.initialState
+        ? 'initialState'
+        : edit.name === next.acceptState
+          ? 'acceptState'
+          : edit.name === next.rejectState
+            ? 'rejectState'
+            : null;
       next.states = next.states.filter(s => s !== edit.name);
       next.transitions = next.transitions.filter(t => t.from !== edit.name && t.to !== edit.name);
+      if (role) {
+        // Formal machines always need three distinct roles. Reuse a free state
+        // when possible, otherwise create a fresh replacement for the role.
+        const candidate = next.states.find(name =>
+          name !== next.initialState &&
+          name !== next.acceptState &&
+          name !== next.rejectState &&
+          (role === 'initialState' || !next.transitions.some(t => t.from === name))
+        );
+        let replacement = candidate;
+        if (!replacement) {
+          let index = 0;
+          while (machine.states.includes('q' + index)) index++;
+          replacement = 'q' + index;
+          next.states.push(replacement);
+        }
+        next[role] = replacement;
+      }
       break;
     }
     case 'set-initial':

@@ -53,10 +53,34 @@ describe('machine editor contract, independent of React', () => {
     expect(result.transitions).toHaveLength(1);
   });
 
-  it('protects initial and halting states from accidental deletion', () => {
-    for (const name of ['q0', 'qa', 'qr']) {
-      expect(() => applyEdit(initial, { type: 'remove-state', name })).toThrow(/special/i);
+  it('deletes the initial state and reassigns q0 to a remaining normal state', () => {
+    const withWork = applyEdit(initial, { type: 'add-state', name: 'work' });
+    const result = applyEdit(withWork, { type: 'remove-state', name: 'q0' });
+    expect(result.states).not.toContain('q0');
+    expect(result.initialState).toBe('work');
+    expect(result.transitions).toHaveLength(0);
+    expect(initial.initialState).toBe('q0');
+  });
+
+  it('deletes an accept or reject state without violating distinct halting roles', () => {
+    for (const role of ['qa', 'qr']) {
+      const result = applyEdit(initial, { type: 'remove-state', name: role });
+      expect(result.states).not.toContain(role);
+      expect(result.states).toHaveLength(3);
+      expect(new Set([result.initialState, result.acceptState, result.rejectState]).size).toBe(3);
+      expect(result.states).toContain(result.acceptState);
+      expect(result.states).toContain(result.rejectState);
+      expect(result.transitions.every(t => t.from !== role && t.to !== role)).toBe(true);
+      expect(() => parseMachine(result)).not.toThrow();
     }
+  });
+
+  it('can replace an initial state when only the three formal states exist', () => {
+    const empty = parseMachine({ ...initial, transitions: [] });
+    const result = applyEdit(empty, { type: 'remove-state', name: 'q0' });
+    expect(result.states).not.toContain('q0');
+    expect(result.states).toHaveLength(3);
+    expect(result.initialState).not.toBe(result.acceptState);
   });
 
   it('changes the accept role only when the target has no outgoing rules', () => {
