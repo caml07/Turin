@@ -9,6 +9,7 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const binary = 'presets/binary-increment.json';
 const beaver = 'presets/busy-beaver-2.json';
 const multiplication = 'presets/unary-multiplication.json';
+const empty = 'presets/empty.json';
 const evidence = [];
 
 function invoke(command, args) {
@@ -44,6 +45,9 @@ scenario('binary step', ['--machine', binary, '--input', '1011', '--mode', 'step
 ]);
 scenario('busy beaver', ['--machine', beaver, '--input', ''], 0, [
   /STEPS: 6/, /STATUS: ACCEPTED/, /OUTPUT: 1111/
+]);
+scenario('empty editor template', ['--machine', empty, '--input', ''], 0, [
+  /STATUS: UNDEFINED/, /STEPS: 0/, /No transition/
 ]);
 scenario('unary multiplication', ['--machine', multiplication, '--input', '11#111'], 0, [
   /STATUS: ACCEPTED/, /OUTPUT: 111111/, /STEP 001/

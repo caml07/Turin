@@ -103,11 +103,11 @@ describe('Turin web alpha user journeys', () => {
     expect(within(screen.getByRole('group', { name: 'Machine facts' })).getByText('6')).toBeInTheDocument();
   });
 
-  it('renames and removes a normal state and protects special states', async () => {
+  it('renames and removes a normal state, then removes the initial state safely', async () => {
     const user = userEvent.setup();
     render(<App />);
     await user.click(screen.getByRole('button', { name: /EDIT/ }));
-    expect(screen.getByRole('button', { name: 'Delete state' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Delete state' })).toBeEnabled();
     await user.click(screen.getByRole('button', { name: 'Add state' }));
     const identifier = screen.getByRole('textbox', { name: 'State identifier' });
     await user.clear(identifier);
@@ -116,6 +116,34 @@ describe('Turin web alpha user journeys', () => {
     expect(screen.getByRole('button', { name: 'Inspect work' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Delete state' }));
     expect(screen.queryByRole('button', { name: 'Inspect work' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Delete state' }));
+    expect(screen.queryByRole('button', { name: 'Inspect scan' })).not.toBeInTheDocument();
+    expect(screen.getByText(/reassigned initial state/i)).toBeInTheDocument();
+  });
+
+  it('loads an empty editor preset with no rules and editable states', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Preset' }), 'empty');
+    expect(screen.getByRole('textbox', { name: 'Input string' })).toHaveValue('');
+    expect(within(screen.getByRole('group', { name: 'Machine facts' })).getByText('0')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Delete state' })).toBeEnabled();
+    await user.click(screen.getByRole('button', { name: 'Add state' }));
+    await user.click(screen.getByRole('button', { name: 'Delete state' }));
+    expect(screen.queryByRole('button', { name: 'Inspect q1' })).not.toBeInTheDocument();
+  });
+
+  it('keeps editor controls usable while input text is invalid', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const input = screen.getByRole('textbox', { name: 'Input string' });
+    await user.clear(input);
+    await user.type(input, '2');
+    await user.click(screen.getByRole('button', { name: /EDIT/ }));
+    await user.click(screen.getByRole('button', { name: 'Add state' }));
+    expect(screen.getByRole('button', { name: 'Inspect q0' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'RUN' }));
+    expect(screen.getByRole('button', { name: 'Step' })).toBeDisabled();
   });
 
   it('creates nodes by double-clicking the empty graph in edit mode', async () => {

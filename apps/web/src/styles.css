@@ -148,6 +148,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, .diagram-node:f
 .rule div span { color: var(--muted); }
 .rule small { display: block; color: var(--muted); margin-top: 3px; font-size: 9px; }
 .editor-panel { border-top: 1px solid var(--border); padding-top: 13px; margin-top: 8px; }
+.edit-notice, .edit-error { font-size: 10px; line-height: 1.6; margin: 9px 0; padding: 8px; border-left: 2px solid var(--ink); background: var(--surface2); }
+.edit-error { color: var(--danger); border-color: var(--danger); }
 .editor-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 7px 0; }
 .editor-actions input { flex: 1; width: 75px; min-width: 75px; padding: 8px; font-size: 11px; }
 .editor-actions .action { flex: 1; padding: 8px 7px; font-size: 10px; }

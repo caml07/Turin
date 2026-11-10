@@ -1,0 +1,25 @@
+{
+  "id": "empty",
+  "name": "Empty machine",
+  "description": "A blank deterministic single-tape Turing machine to build from scratch. Three required formal states, no transitions.",
+  "input": "",
+  "states": [
+    "q0",
+    "accept",
+    "reject"
+  ],
+  "inputAlphabet": [
+    "0",
+    "1"
+  ],
+  "tapeAlphabet": [
+    "0",
+    "1",
+    "_"
+  ],
+  "blank": "_",
+  "initialState": "q0",
+  "acceptState": "accept",
+  "rejectState": "reject",
+  "transitions": []
+}

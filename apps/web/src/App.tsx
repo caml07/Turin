@@ -5,6 +5,7 @@ import type { Machine, MachineEdit, Runtime, TraceEntry, Transition } from '@tur
 import binary from '../../../presets/binary-increment.json';
 import beaver from '../../../presets/busy-beaver-2.json';
 import multiplication from '../../../presets/unary-multiplication.json';
+import emptyMachine from '../../../presets/empty.json';
 import geometry from '../../../assets/frames/photographic/processed/geometry.json';
 import { useMountEffect } from './hooks';
 import { StateGraph } from './StateGraph';
@@ -19,7 +20,12 @@ const themes: { key: Theme; name: string; hardware: string }[] = [
   { key: 'ice', name: 'Ice', hardware: 'iMac G3' },
   { key: 'paper', name: 'Paper', hardware: 'Atari SM124' },
 ];
-const presets: Record<string, unknown> = { 'binary-increment': binary, 'busy-beaver-2': beaver, 'unary-multiplication': multiplication };
+const presets: Record<string, unknown> = {
+  empty: emptyMachine,
+  'binary-increment': binary,
+  'busy-beaver-2': beaver,
+  'unary-multiplication': multiplication
+};
 const initialMachine = parseMachine(binary);
 const initialInput = binary.input;
 const initialSession = (): Session => ({ runtime: createRuntime(initialMachine, initialInput), trace: [] });
@@ -76,6 +82,7 @@ export function App() {
   const [editingRule, setEditingRule] = useState<{ from: string; read: string } | null>(null);
   const [positions, setPositions] = useState<Record<string, NodePosition>>({});
   const [error, setError] = useState<string | null>(null);
+  const [editNotice, setEditNotice] = useState<string | null>(null);
   const [session, setSession] = useState<Session>(initialSession);
   const sessionRef = useRef(session);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -133,7 +140,8 @@ export function App() {
       setPresetId(id);
       commit({ runtime: next, trace: [] });
       setError(null);
-      setMode('RUN');
+      setEditNotice(null);
+      setMode(id === 'empty' ? 'EDIT' : 'RUN');
     } catch (e) {
       setError((e as Error).message);
     }
@@ -175,12 +183,16 @@ export function App() {
     if (mode !== 'EDIT') return false;
     try {
       const next = applyEdit(machineRef.current, edit);
-      const runtime = createRuntime(next, input);
+      // Invalid input blocks RUN, not graph editing. Keep a safe blank runtime
+      // until the input is corrected by the user.
+      const inputProblems = validateInput(next, input);
+      const runtime = createRuntime(next, inputProblems.length ? '' : input);
       machineRef.current = next;
       setMachine(next);
       commit({ runtime, trace: [] });
       setPresetId('custom');
-      setError(null);
+      setError(inputProblems[0] ?? null);
+      setEditNotice(null);
       return true;
     } catch (e) {
       setError((e as Error).message);
@@ -198,13 +210,24 @@ export function App() {
     }
   }
   function deleteState(name: string) {
+    const before = machineRef.current;
+    const role = name === before.initialState ? 'initialState'
+      : name === before.acceptState ? 'acceptState'
+        : name === before.rejectState ? 'rejectState' : null;
     if (edit({ type: 'remove-state', name })) {
       setPositions(prev => {
         const next = { ...prev };
         delete next[name];
         return next;
       });
-      selectNode(machineRef.current.initialState);
+      const next = machineRef.current;
+      const selection = role ? next[role] : next.initialState;
+      selectNode(selection);
+      const label = role === 'initialState' ? 'initial state'
+        : role === 'acceptState' ? 'accept state' : 'reject state';
+      setEditNotice(role
+        ? 'Deleted ' + name + '; reassigned ' + label + ' to ' + selection + ' to keep the machine valid.'
+        : 'Deleted ' + name + ' and its connected transitions.');
     }
   }
   function renameState() {
@@ -281,6 +304,7 @@ export function App() {
           <div className="section-label"><Monitor size={14}/> MACHINE</div>
           <label className="field-label" htmlFor="preset-select">PRESET</label>
           <select id="preset-select" aria-label="Preset" value={presetId} onChange={e => { const id = e.target.value; if (presets[id]) loadMachine(presets[id], id); }} >
+            <option value="empty">Empty / new machine</option>
             <option value="binary-increment">Binary increment</option>
             <option value="busy-beaver-2">Busy Beaver 2</option>
             <option value="unary-multiplication">Unary multiplication</option>
@@ -322,8 +346,10 @@ export function App() {
         {mode === 'EDIT' && <div className="editor-panel">
           <div className="editor-actions">
             <button className="action secondary" aria-label="Add state" onClick={() => addState({ x: 240, y: 144 })}>+ Add state</button>
-            <button className="action secondary" aria-label="Delete state" disabled={!selected || [machine.initialState, machine.acceptState, machine.rejectState].includes(selected)} onClick={() => { if (selected) deleteState(selected); }}>Delete state</button>
+            <button className="action secondary" aria-label="Delete state" disabled={!selected} onClick={() => { if (selected) deleteState(selected); }}>Delete state</button>
           </div>
+          {editNotice && <p className="edit-notice" role="status">{editNotice}</p>}
+          {error && <p className="edit-error" aria-live="polite">{error}</p>}
           <label className="field-label" htmlFor="state-identifier">STATE IDENTIFIER</label>
           <div className="editor-actions">
             <input id="state-identifier" aria-label="State identifier" value={nameDraft} onChange={e => setNameDraft(e.target.value)} />

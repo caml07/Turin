@@ -91,3 +91,68 @@ test('mobile Paper CRT keeps tape and controls in viewport', async ({ page }, in
   await expect(page.getByRole('group', { name: 'Tape cells' })).toBeVisible();
   await page.screenshot({ path: info.outputPath('paper-mobile.png'), fullPage: true });
 });
+
+test('editor: delete the initially selected state without losing the formal roles', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'EDIT', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Delete state' })).toBeEnabled();
+  await page.getByRole('button', { name: 'Delete state' }).click();
+  await expect(page.getByRole('button', { name: 'Inspect scan' })).toHaveCount(0);
+  await expect(page.getByText(/reassigned initial state/i)).toBeVisible();
+  await expect(page.getByRole('group', { name: 'Machine facts' }).locator('strong').first()).toHaveText('3');
+});
+
+test('Empty preset: start from no transitions, edit and execute a new rule', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('combobox', { name: 'Preset' }).selectOption('empty');
+  await expect(page.getByRole('group', { name: 'Machine facts' }).locator('strong').nth(1)).toHaveText('0');
+  await page.getByRole('combobox', { name: 'Transition read' }).selectOption('1');
+  await page.getByRole('combobox', { name: 'Transition destination' }).selectOption('accept');
+  await page.getByRole('button', { name: 'Add rule' }).click();
+  await page.getByRole('button', { name: 'RUN', exact: true }).click();
+  await page.getByRole('textbox', { name: 'Input string' }).fill('1');
+  await page.getByRole('button', { name: 'Step' }).click();
+  await expect(page.locator('.status-chip')).toHaveText('ACCEPTED');
+});
+
+test('editor: select nodes on graph, rename, delete with keyboard, and change formal roles', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'EDIT', exact: true }).click();
+  await page.getByRole('button', { name: 'Inspect state carry' }).click();
+  await expect(page.locator('.state-name')).toHaveText('carry');
+  await expect(page.getByRole('button', { name: 'Delete state' })).toBeEnabled();
+  await page.getByRole('button', { name: 'Inspect state carry' }).focus();
+  await page.keyboard.press('Delete');
+  await expect(page.getByRole('button', { name: 'Inspect carry' })).toHaveCount(0);
+
+  await page.getByRole('combobox', { name: 'Preset' }).selectOption('empty');
+  await page.getByRole('button', { name: 'Add state' }).click();
+  await page.getByRole('textbox', { name: 'State identifier' }).fill('work');
+  await page.getByRole('button', { name: 'Rename state' }).click();
+  await expect(page.getByRole('button', { name: 'Inspect work' })).toBeVisible();
+  await page.getByRole('button', { name: 'Set initial' }).click();
+  await page.getByRole('button', { name: 'Inspect q0' }).click();
+  await page.getByRole('button', { name: 'Set accept' }).click();
+  await page.getByRole('button', { name: 'Inspect accept' }).click();
+  await page.getByRole('button', { name: 'Set reject' }).click();
+  await expect(page.locator('.state-kind')).toHaveText('REJECT STATE');
+});
+
+test('editor: edit and delete a transition through inspector', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('combobox', { name: 'Preset' }).selectOption('empty');
+  await page.getByRole('combobox', { name: 'Transition read' }).selectOption('1');
+  await page.getByRole('combobox', { name: 'Transition write' }).selectOption('1');
+  await page.getByRole('combobox', { name: 'Transition destination' }).selectOption('accept');
+  await page.getByRole('button', { name: 'Add rule' }).click();
+  await page.getByRole('button', { name: 'Edit rule q0 1' }).click();
+  await page.getByRole('combobox', { name: 'Transition write' }).selectOption('0');
+  await page.getByRole('button', { name: 'Save rule' }).click();
+  await page.getByRole('button', { name: 'RUN', exact: true }).click();
+  await page.getByRole('textbox', { name: 'Input string' }).fill('1');
+  await page.getByRole('button', { name: 'Step' }).click();
+  await expect(page.locator('.log-final')).toContainText('OUTPUT 0');
+  await page.getByRole('button', { name: 'EDIT', exact: true }).click();
+  await page.getByRole('button', { name: 'Delete rule q0 1' }).click();
+  await expect(page.getByRole('group', { name: 'Machine facts' }).locator('strong').nth(1)).toHaveText('0');
+});
