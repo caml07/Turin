@@ -133,15 +133,40 @@ assert_js "document.querySelector('.terminal-heading span')?.textContent?.includ
 tb screenshot --full "$evidence/05-multiplication-accepted.png" >/dev/null
 echo "Browser gate: unary multiplication PASS"
 
+tb select 'select[aria-label="Preset"]' binary-increment >/dev/null
+tb click '.mode-switch button:nth-child(2)' >/dev/null
+tb dblclick '[data-testid="graph-background"]' >/dev/null
+assert_js "!!document.querySelector('[aria-label=\"Inspect state q0\"]')"
+tb click 'button[aria-label="Set initial"]' >/dev/null
+tb select 'select[aria-label="Transition read"]' 1 >/dev/null
+tb select 'select[aria-label="Transition write"]' 1 >/dev/null
+tb select 'select[aria-label="Transition move"]' S >/dev/null
+tb select 'select[aria-label="Transition destination"]' accept >/dev/null
+tb click 'button[aria-label="Add rule"]' >/dev/null
+assert_js "document.querySelector('.machine-facts')?.textContent?.includes('7')"
+tb click '.mode-switch button:first-child' >/dev/null
+tb fill 'input[aria-label="Input string"]' 1 >/dev/null
+tb click 'button[aria-label="Step"]' >/dev/null
+assert_js "document.querySelector('.status-chip')?.textContent === 'ACCEPTED'"
+assert_js "document.querySelector('.terminal-heading span')?.textContent?.includes('/1 EVENTS')"
+tb screenshot --full "$evidence/06-editor-executable.png" >/dev/null
+echo "Browser gate: edited machine executes PASS"
+
+tb click '.mode-switch button:nth-child(2)' >/dev/null
+tb click 'button[aria-label="Add state"]' >/dev/null
+assert_js "!!document.querySelector('[aria-label=\"Inspect state q1\"]')"
+tb screenshot --full "$evidence/07-editor-inspector-add.png" >/dev/null
+echo "Browser gate: graph double-click and inspector create nodes PASS"
+
 tb select 'select[aria-label="Hardware theme"]' paper >/dev/null
 tb wait --fn "document.querySelector('img.crt-hardware')?.naturalWidth > 0" >/dev/null
 tb set viewport 390 844 >/dev/null
 assert_js "document.documentElement.scrollWidth <= innerWidth"
 assert_js "!!document.querySelector('.tape-window') && !!document.querySelector('button[aria-label=Play]') && document.querySelector('.crt')?.getBoundingClientRect().width <= innerWidth"
-tb screenshot --full "$evidence/06-mobile-paper.png" >/dev/null
+tb screenshot --full "$evidence/08-mobile-paper.png" >/dev/null
 echo "Browser gate: mobile viewport PASS"
 
 printf 'Turin browser smoke: PASS\n' > "$evidence/result.txt"
 printf 'Owned test tab: browser %s / tab %s\n' "$browser" "$tab" >> "$evidence/result.txt"
-printf 'Verified: step, reset, binary run, theme preserves trace, Busy Beaver, unary multiplication, 390px layout\n' >> "$evidence/result.txt"
+printf 'Verified: step, reset, binary run, theme preserves trace, Busy Beaver, unary multiplication, editor creation and execution, graph double-click, 390px layout\n' >> "$evidence/result.txt"
 echo "BROWSER SMOKE PASS; evidence: $evidence"
