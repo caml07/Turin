@@ -25,6 +25,7 @@ solo despues de cumplir los requisitos evaluados.
 - [FRD: requisitos funcionales](docs/requirements.md)
 - [NFR: requisitos no funcionales](docs/non-functional-requirements.md)
 - [Investigacion visual retro-terminal y brief preliminar](docs/design-research.md)
+- [Sound design: reel de referencia, eventos UX y repositorios de SFX](docs/sound-design-research.md)
 - [Sketch 01 y previews estaticos del monitor](docs/design-sketch-01.md)
 - [Fotos reales de los cuatro monitores (direccion aprobada)](assets/frames/photographic/README.md)
 - [Exploraciones SVG previas (no aprobadas como diseño final)](assets/frames/README.md)
