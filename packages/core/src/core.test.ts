@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createRuntime, parseMachine, run, step, validateInput, readCell, snapshotTape } from './index';
+import { createRuntime, parseMachine, run, step, validateInput, readCell, snapshotTape, tapeCells } from './index';
 import binary from '../../../presets/binary-increment.json';
 
 const demo = {
@@ -81,4 +81,16 @@ describe('binary increment example', () => {
       expect(result.trace.length).toBeGreaterThan(0);
     });
   }
+});
+
+
+it('reads a distant tape window without moving the real head or allocating blank cells', () => {
+  const machine = parseMachine(demo);
+  const runtime = createRuntime(machine, '1');
+  expect(tapeCells(runtime, machine.blank, 1, -100)).toEqual([
+    {index:-101,symbol:'_',active:false}, {index:-100,symbol:'_',active:false}, {index:-99,symbol:'_',active:false}
+  ]);
+  expect(runtime.head).toBe(0);
+  expect(runtime.tape.size).toBe(1);
+  expect(tapeCells(runtime,machine.blank,1,1)[0]).toEqual({index:0,symbol:'1',active:true});
 });

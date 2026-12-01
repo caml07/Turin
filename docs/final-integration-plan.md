@@ -21,10 +21,10 @@ Fuente academica: docs/assignment.md; la entrega docente exige web y CLI ASCII, 
 - G2 CRT Lab: comparacion inicial, arrastre y formularios en Chromium completados; SVG CRT elegido. Pendiente calibracion sobre el prototipo final, rendimiento, accesibilidad y retiro del laboratorio experimental.
 - G3 Workbench: shell, navegacion, Library de presets y traza de sesion funcionales en preview; persistencia local acotada, historial de ejecuciones y recuperacion de errores pendientes.
 - G4 Editor: preview reutiliza applyEdit y SessionInspector, grafo SVG con etiquetas/roles y tabla real; faltan zoom/pan/fit, formulario de definicion y pruebas adicionales de importacion.
-- G5 Simulation: reutilizar core sin duplicar semantica; cinta bilateral, controles, Nmax, teaching, historial completo y resultados.
+- G5 Simulation: cinta bilateral explorable y seguimiento del cabezal, controles, Nmax y traza completa paginada en vivo implementados; Teaching Mode y persistencia de ejecuciones pendientes.
 - G6 Sound Design: audicion manual, manifiesto de cues/licencias, implementacion y verificacion de audio sin saturacion.
 - G7 Settings: SVG CRT, intensidad 0–100%, ocho ajustes avanzados individuales, paletas y preferencias locales implementados en preview. Viewport escritorio 1440 × 680 verificado sin scroll global. Pendientes audio, calibracion final y matriz ampliada de accesibilidad/pantallas.
-- G8 Theory: presets.json agregado como fuente consistente con presets existentes; CLI step realmente interactivo en TTY, run continuo; traza completa; multiplicacion unaria documentada; pnpm verify:full y smoke real; README reproducible.
+- G8 Theory: presets.json agregado, CLI step interactiva y run con cinta por transicion, traza en vivo, navegacion bilateral, build web dual y README con ejemplo formal. Ver [cierre de Theory](theory-closure.md); pendiente aclaracion docente de w#w vs multiplicacion y convencion unaria.
 - G9 UX/UI: 6 interacciones grabadas, prueba con voluntario, evidencias, PDF y Design System; confirmar adaptacion de escritorio con docente.
 
 ## Scope y entrega

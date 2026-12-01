@@ -213,17 +213,19 @@ export function run(machine: Machine, initial: Runtime, maxSteps: number): RunRe
 
 export function snapshotTape(runtime: Runtime, blank: string): string {
   if (runtime.tape.size === 0) return '';
-  const indices = [...runtime.tape.keys()];
-  const min = Math.min(...indices);
-  const max = Math.max(...indices);
+  let min = Infinity, max = -Infinity;
+  for (const index of runtime.tape.keys()) {
+    min = Math.min(min, index);
+    max = Math.max(max, index);
+  }
   let text = '';
   for (let i = min; i <= max; i++) text += readCell(runtime, i, blank);
   return text;
 }
 
-export function tapeCells(runtime: Runtime, blank: string, radius = 7): Array<{ index: number; symbol: string; active: boolean }> {
+export function tapeCells(runtime: Runtime, blank: string, radius = 7, center = runtime.head): Array<{ index: number; symbol: string; active: boolean }> {
   const result: Array<{ index: number; symbol: string; active: boolean }> = [];
-  for (let index = runtime.head - radius; index <= runtime.head + radius; index++) {
+  for (let index = center - radius; index <= center + radius; index++) {
     result.push({ index, symbol: readCell(runtime, index, blank), active: index === runtime.head });
   }
   return result;

@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 import { readFile } from 'node:fs/promises';
 import { createInterface } from 'node:readline';
-import { createRuntime, parseMachine, run, step } from '@turin/core';
-import { formatRun, formatSummary, formatTape, formatTrace } from './format';
+import { createRuntime, parseMachine, step } from '@turin/core';
+import { formatSummary, formatTape, formatTrace } from './format';
 
 const HELP = [
   'TURIN / TURING MACHINE SIMULATOR',
@@ -12,7 +12,7 @@ const HELP = [
   '  turin --help',
   '',
   'Defaults: --machine presets/binary-increment.json, --mode run, --nmax 1000.',
-  'Step mode waits for Enter before each transition (q to stop); run prints the final trace.'
+  'Step mode waits for Enter before each transition (q to stop); run prints every transition and tape without waiting.'
 ].join('\n');
 
 function option(args: string[], name: string): string | undefined {
@@ -37,24 +37,22 @@ export async function main(args = process.argv.slice(2)): Promise<void> {
   const machine = parseMachine(raw);
   const input = option(args, '--input') ?? machine.input ?? '';
   let runtime = createRuntime(machine, input);
-  if (mode === 'run') {
-    console.log(formatRun(machine, run(machine, runtime, nmax)));
-    return;
-  }
   console.log('TURIN // ' + machine.name);
   console.log('INPUT: ' + JSON.stringify(input));
   console.log(formatTape(runtime, machine.blank));
-  const terminal = createInterface({ input: process.stdin, crlfDelay: Infinity });
-  const lines = terminal[Symbol.asyncIterator]();
+  const terminal = mode === 'step' ? createInterface({ input: process.stdin, crlfDelay: Infinity }) : null;
+  const lines = terminal?.[Symbol.asyncIterator]();
   try {
     while (runtime.status === 'ready') {
-      console.log('Enter = step / q = quit');
-      const command = await lines.next();
-      if (command.done || command.value.trim().toLowerCase() === 'q') {
-        console.log('STOPPED BY USER / STEPS: ' + runtime.steps + ' / STATE: ' + runtime.state);
-        return;
+      if (lines) {
+        console.log('Enter = step / q = quit');
+        const command = await lines.next();
+        if (command.done || command.value.trim().toLowerCase() === 'q') {
+          console.log('STOPPED BY USER / STEPS: ' + runtime.steps + ' / STATE: ' + runtime.state);
+          return;
+        }
+        if (command.value.trim() !== '') continue;
       }
-      if (command.value.trim() !== '') continue;
       const result = step(machine, runtime, nmax);
       runtime = result.runtime;
       if (result.trace) console.log('\n' + formatTrace(result.trace));
@@ -62,7 +60,7 @@ export async function main(args = process.argv.slice(2)): Promise<void> {
     }
     console.log('\n' + formatSummary(machine, runtime));
   } finally {
-    terminal.close();
+    terminal?.close();
   }
 }
 

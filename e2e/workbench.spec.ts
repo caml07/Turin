@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
 
 test('Figma workbench shares input, transitions, trace and execution', async ({page}, info) => {
   await page.goto('/workbench.html');
@@ -135,4 +136,108 @@ test('Advanced CRT edits native coefficients independently and persists them', a
   await expect(master).toHaveValue('50');
   await page.getByRole('button',{name:'Restore display defaults'}).click();
   await expect(master).toHaveValue('65');
+});
+
+test('Theory: browse the bilateral tape without moving the execution head', async ({page}) => {
+  await page.addInitScript(() => localStorage.setItem('turin.display.v1', JSON.stringify({mode:'digital',intensity:65,theme:'phosphor'})));
+  await page.goto('/workbench.html');
+  await page.getByRole('button',{name:'Browse tape left'}).click();
+  await expect(page.locator('.tape-location')).toHaveText('VIEW @ -5');
+  await expect(page.locator('[data-cell-index="-5"]')).toContainText('_');
+  await expect(page.locator('.execution-heading').first()).toContainText('HEAD @ 0');
+  await page.getByRole('button',{name:'Step',exact:true}).click();
+  await expect(page.locator('.tape-location')).toHaveText('VIEW @ -5');
+  await expect(page.locator('.execution-heading').first()).toContainText('HEAD @ 1');
+  await page.getByRole('button',{name:'Follow tape head'}).click();
+  await expect(page.locator('.tape-location')).toHaveText('FOLLOW HEAD');
+  await expect(page.locator('[data-cell-index="1"]')).toHaveClass(/is-head/);
+  await page.getByRole('button',{name:'Browse tape right'}).click();
+  await expect(page.locator('.tape-location')).toHaveText('VIEW @ 6');
+  await page.getByRole('button',{name:'Reset',exact:true}).click();
+  await expect(page.locator('.tape-location')).toHaveText('FOLLOW HEAD');
+  await expect(page.locator('[data-cell-index="0"]')).toHaveClass(/is-head/);
+});
+
+test('Theory: real-time complete trace, playback and all three presets', async ({page},info) => {
+  await page.addInitScript(() => localStorage.setItem('turin.display.v1', JSON.stringify({mode:'digital',intensity:65,theme:'phosphor'})));
+  await page.goto('/workbench.html');
+  const preset = page.getByRole('combobox',{name:'Preset'});
+  const step = page.getByRole('button',{name:'Step',exact:true});
+  for(let i=0;i<8;i++) await step.click();
+  await expect(page.locator('.log-final')).toContainText('ACCEPTED / OUTPUT 1100');
+  await preset.selectOption('busy-beaver-2');
+  for(let i=0;i<6;i++) await step.click();
+  await expect(page.locator('.log-final')).toContainText('ACCEPTED / OUTPUT 1111');
+  await preset.selectOption('unary-multiplication');
+  await page.getByRole('slider',{name:'Speed',exact:true}).fill('12');
+  await page.getByRole('button',{name:'Play',exact:true}).click();
+  await page.getByRole('tab',{name:'04 / Execution trace'}).click();
+  await expect(page.getByRole('button',{name:'Pause',exact:true})).toBeEnabled();
+  await expect(page.locator('.trace-rows tbody tr')).not.toHaveCount(0);
+  await page.getByRole('button',{name:'Pause',exact:true}).click();
+  const before = await page.locator('.trace-toolbar [role=status]').innerText();
+  await page.waitForTimeout(350);
+  await expect(page.locator('.trace-toolbar [role=status]')).toHaveText(before);
+  await page.getByRole('button',{name:'Play',exact:true}).click();
+  await expect(page.locator('.log-final')).toContainText('ACCEPTED / OUTPUT 111111',{timeout:25000});
+  await expect(page.locator('.trace-toolbar [role=status]')).toContainText('STEP 145');
+  await expect(page.locator('.trace-rows tbody tr')).toHaveCount(45);
+  await page.getByRole('button',{name:'Previous trace page'}).click();
+  await expect(page.locator('.trace-rows tbody tr')).toHaveCount(100);
+  await expect(page.locator('.trace-rows tbody tr').last()).toContainText('1');
+  await page.getByRole('button',{name:'Latest',exact:true}).click();
+  await expect(page.locator('.trace-rows tbody tr').first()).toContainText('145');
+  await page.screenshot({path:info.outputPath('theory-trace-multiplication.png')});
+});
+
+test('Theory: JSON validation, undefined transitions and Nmax in the workbench', async ({page}) => {
+  await page.addInitScript(() => localStorage.setItem('turin.display.v1', JSON.stringify({mode:'digital',intensity:65,theme:'phosphor'})));
+  await page.goto('/workbench.html');
+  const file = page.getByLabel('Machine JSON file');
+  const load = (name:string,contents:string) => file.setInputFiles({name,mimeType:'application/json',buffer:Buffer.from(contents)});
+  await load('bad.json','{');
+  await expect(page.getByRole('alert')).toContainText('Invalid JSON');
+  await expect(page.getByRole('heading',{name:'Binary increment',exact:true})).toBeVisible();
+  const machine={name:'Loop test',states:['q0','qa','qr'],inputAlphabet:['1'],tapeAlphabet:['1','_'],blank:'_',initialState:'q0',acceptState:'qa',rejectState:'qr',input:'1',transitions:[{from:'q0',read:'1',to:'q0',write:'1',move:'S'}]};
+  await load('duplicate.json',JSON.stringify({...machine,transitions:[...machine.transitions,...machine.transitions]}));
+  await expect(page.getByRole('alert')).toContainText('Duplicate transition');
+  await load('loop.json',JSON.stringify(machine));
+  await expect(page.getByRole('heading',{name:'Loop test',exact:true})).toBeVisible();
+  await page.getByRole('tab',{name:'03 / Machine input'}).click();
+  await page.getByRole('textbox',{name:'Input string'}).fill('2');
+  await expect(page.getByRole('alert')).toContainText('not in input alphabet');
+  await expect(page.getByRole('button',{name:'Step',exact:true})).toBeDisabled();
+  await page.getByRole('textbox',{name:'Input string'}).fill('1');
+  await page.getByRole('spinbutton',{name:'Maximum steps'}).fill('3');
+  for(let i=0;i<3;i++) await page.getByRole('button',{name:'Step',exact:true}).click();
+  await expect(page.locator('.log-final')).toContainText('STEP-LIMIT');
+  await expect(page.getByRole('button',{name:'Step',exact:true})).toBeDisabled();
+  await load('undefined.json',JSON.stringify({...machine,name:'No rule test',transitions:[]}));
+  await page.getByRole('button',{name:'Step',exact:true}).click();
+  await expect(page.locator('.log-final')).toContainText('UNDEFINED');
+  await expect(page.locator('.inspector-note')).toContainText('No transition');
+  await expect(page.getByRole('button',{name:'Execution trace / 0 events'})).toBeVisible();
+});
+
+
+test('Theory: export a reusable machine definition even with invalid runtime input', async ({page}) => {
+  await page.addInitScript(() => localStorage.setItem('turin.display.v1', JSON.stringify({mode:'digital',intensity:65,theme:'phosphor'})));
+  await page.goto('/workbench.html');
+  await page.getByRole('tab',{name:'03 / Machine input'}).click();
+  const input = page.getByRole('textbox',{name:'Input string'});
+  await input.fill('111');
+  const exportMachine = async () => {
+    const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button',{name:'Export JSON',exact:true}).click()]);
+    return JSON.parse(await readFile((await download.path())!, 'utf8'));
+  };
+  const valid = await exportMachine();
+  expect(valid.input).toBe('111');
+  await input.fill('2');
+  const invalid = await exportMachine();
+  expect(invalid).not.toHaveProperty('input');
+  expect(invalid.transitions).toEqual(valid.transitions);
+  await page.getByLabel('Machine JSON file').setInputFiles({name:'exported.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(valid))});
+  await page.getByRole('tab',{name:'03 / Machine input'}).click();
+  await expect(input).toHaveValue('111');
+  await expect(page.getByRole('button',{name:'Step',exact:true})).toBeEnabled();
 });

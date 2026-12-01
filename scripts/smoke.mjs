@@ -40,7 +40,7 @@ const build = invoke('pnpm', ['build:cli']);
 assert.equal(build.code, 0, 'CLI build must complete: ' + build.output);
 
 scenario('binary run', ['--machine', binary, '--input', '1011'], 0, [
-  /STATUS: ACCEPTED/, /STEPS: 8/, /OUTPUT: 1100/, /HEAD INDEX:/
+  /STATUS: ACCEPTED/, /STEPS: 8/, /OUTPUT: 1100/, /STEP 001[^\n]*\nTAPE:[^\n]*\n[^\n]*\^\nHEAD INDEX: 1[^\n]*STATE: scan/
 ]);
 scenario('binary step', ['--machine', binary, '--input', '1011', '--mode', 'step'], 0, [
   /STEP 001/, /STATUS: ACCEPTED/, /OUTPUT: 1100/

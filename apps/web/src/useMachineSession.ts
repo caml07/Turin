@@ -45,6 +45,7 @@ export function useMachineSession() {
   const [error, setError] = useState<string | null>(null);
   const [editNotice, setEditNotice] = useState<string | null>(null);
   const [session, setSession] = useState<Session>(initialSession);
+  const [sessionVersion, setSessionVersion] = useState(0);
   const sessionRef = useRef(session);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -79,6 +80,7 @@ export function useMachineSession() {
     try {
       const next = createRuntime(selectedMachine, inputValue);
       commit({ runtime: next, trace: [] });
+      setSessionVersion(v => v + 1);
       setError(null);
     } catch (e) {
       setError((e as Error).message);
@@ -100,6 +102,7 @@ export function useMachineSession() {
       setPositions({});
       setPresetId(id);
       commit({ runtime: next, trace: [] });
+      setSessionVersion(v => v + 1);
       setError(null);
       setEditNotice(null);
       setMode(id === 'empty' ? 'EDIT' : 'RUN');
@@ -125,7 +128,7 @@ export function useMachineSession() {
     }
   }
   function downloadJson() {
-    const blob = new Blob([JSON.stringify(machine, null, 2) + '\n'], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify({ ...machine, input: validateInput(machine, input).length ? undefined : input }, null, 2) + '\n'], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
@@ -151,6 +154,7 @@ export function useMachineSession() {
       machineRef.current = next;
       setMachine(next);
       commit({ runtime, trace: [] });
+      setSessionVersion(v => v + 1);
       setPresetId('custom');
       setError(inputProblems[0] ?? null);
       setEditNotice(null);
@@ -240,5 +244,5 @@ export function useMachineSession() {
   const canChange = !playing && runtime.steps === 0;
   const currentTransitions = machine.transitions.filter(t => t.from === (selected ?? runtime.state));
   const visibleTrace = session.trace.slice(-16);
-  return { theme,setTheme,machine,presetId,input,nmax,setNmax,nmaxRef,speed,setSpeed,playing,setPlaying,mode,setMode,selected,nameDraft,setNameDraft,ruleDraft,setRuleDraft,editingRule,setEditingRule,positions,setPositions,error,setError,editNotice,session,timerRef,fileRef,pause,advance,play,reset,loadMachine,changeInput,importFile,downloadJson,selectNode,edit,addState,deleteState,renameState,connectStates,saveRule,removeRule,runtime,inputErrors,validNmax,canExecute,canChange,currentTransitions,visibleTrace };
+  return { sessionVersion,theme,setTheme,machine,presetId,input,nmax,setNmax,nmaxRef,speed,setSpeed,playing,setPlaying,mode,setMode,selected,nameDraft,setNameDraft,ruleDraft,setRuleDraft,editingRule,setEditingRule,positions,setPositions,error,setError,editNotice,session,timerRef,fileRef,pause,advance,play,reset,loadMachine,changeInput,importFile,downloadJson,selectNode,edit,addState,deleteState,renameState,connectStates,saveRule,removeRule,runtime,inputErrors,validNmax,canExecute,canChange,currentTransitions,visibleTrace };
 }

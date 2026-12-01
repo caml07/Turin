@@ -6,7 +6,7 @@ export function formatTape(runtime: Runtime, blank: string, radius = 8): string 
   const content = cells.map(c => c.symbol).join(' ');
   const caret = ' '.repeat(radius * 2) + '^';
   return 'TAPE:  ' + content + '\n       ' + caret + '\nHEAD INDEX: ' + runtime.head +
-    '   READ: ' + readCell(runtime, runtime.head, blank);
+    '   READ: ' + readCell(runtime, runtime.head, blank) + '   STATE: ' + runtime.state + '   STEP: ' + runtime.steps;
 }
 
 export function formatTrace(entry: TraceEntry): string {
