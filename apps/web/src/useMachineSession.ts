@@ -5,6 +5,8 @@ import catalog from '../../../presets.json';
 import emptyMachine from '../../../presets/empty.json';
 import { useMountEffect } from './hooks';
 import type { NodePosition } from './StateGraph';
+import type { SavedMachine } from './workspaceStorage';
+import type { WorkspaceEvents } from './useWorkspace';
 
 export type Theme = 'phosphor' | 'amber' | 'ice' | 'paper';
 type Session = { runtime: Runtime; trace: TraceEntry[] };
@@ -20,36 +22,46 @@ export const presets: Record<string, unknown> = {
 };
 const initialMachine = parseMachine(presets['binary-increment']);
 const initialInput = initialMachine.input ?? '';
-const initialSession = (): Session => ({ runtime: createRuntime(initialMachine, initialInput), trace: [] });
 export function newRule(from: string, machine: Machine): Transition {
   const read = machine.tapeAlphabet.find(symbol => !machine.transitions.some(t => t.from === from && t.read === symbol)) ?? machine.tapeAlphabet[0];
   return { from, read, write: read, to: from, move: 'S' };
 }
 
-export function useMachineSession() {
+export function useMachineSession(restored?: SavedMachine | null, persistence?: WorkspaceEvents) {
+  const initial = restored?.machine ?? initialMachine;
+  const initialValue = restored?.input ?? initialInput;
+  const initialRole = initial.initialState;
   const [theme, setTheme] = useState<Theme>('phosphor');
-  const [machine, setMachine] = useState<Machine>(initialMachine);
+  const [machine, setMachine] = useState<Machine>(initial);
   const machineRef = useRef(machine);
-  const [presetId, setPresetId] = useState('binary-increment');
-  const [input, setInput] = useState(initialInput);
-  const [nmax, setNmax] = useState('1000');
-  const nmaxRef = useRef(1000);
-  const [speed, setSpeed] = useState(3);
+  const [presetId, setPresetId] = useState(restored ? restored.key.startsWith('saved:') ? 'custom' : restored.key : 'binary-increment');
+  const [input, setInput] = useState(initialValue);
+  const [nmax, updateNmax] = useState(String(restored?.nmax ?? 1000));
+  const nmaxRef = useRef(restored?.nmax ?? 1000);
+  const [speed, updateSpeed] = useState(restored?.speed ?? 3);
   const [playing, setPlaying] = useState(false);
-  const [mode, setMode] = useState<'RUN' | 'EDIT'>('RUN');
-  const [selected, setSelected] = useState<string | null>('scan');
-  const [nameDraft, setNameDraft] = useState('scan');
-  const [ruleDraft, setRuleDraft] = useState<Transition>(() => newRule('scan', initialMachine));
+  const [mode, updateMode] = useState<'RUN' | 'EDIT'>(restored?.mode ?? 'RUN');
+  const [selected, setSelected] = useState<string | null>(initialRole);
+  const [nameDraft, setNameDraft] = useState(initialRole);
+  const [ruleDraft, setRuleDraft] = useState<Transition>(() => newRule(initialRole, initial));
   const [editingRule, setEditingRule] = useState<{ from: string; read: string } | null>(null);
-  const [positions, setPositions] = useState<Record<string, NodePosition>>({});
+  const [positions, updatePositions] = useState<Record<string, NodePosition>>(restored?.positions ?? {});
+  const positionsRef = useRef(positions);
   const [error, setError] = useState<string | null>(null);
   const [editNotice, setEditNotice] = useState<string | null>(null);
-  const [session, setSession] = useState<Session>(initialSession);
+  const [session, setSession] = useState<Session>(()=>({runtime:createRuntime(initial,initialValue),trace:[]}));
   const [sessionVersion, setSessionVersion] = useState(0);
   const sessionRef = useRef(session);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
+  function setPositions(next: Record<string,NodePosition> | ((old:Record<string,NodePosition>)=>Record<string,NodePosition>)) {
+    const value = typeof next === 'function' ? next(positionsRef.current) : next;
+    positionsRef.current = value; updatePositions(value); persistence?.changed({positions:value});
+  }
+  function setMode(value: 'RUN' | 'EDIT') { updateMode(value); persistence?.changed({mode:value}); }
+  function setSpeed(value: number) { updateSpeed(value); persistence?.changed({speed:value}); }
+  function setNmax(value: string) { updateNmax(value); if (/^\d+$/.test(value)&&Number(value)>=1&&Number(value)<=1000000) persistence?.changed({nmax:Number(value)}); }
   function pause() {
     if (timerRef.current !== null) clearInterval(timerRef.current);
     timerRef.current = null;
@@ -66,8 +78,9 @@ export function useMachineSession() {
     const current = sessionRef.current;
     if (current.runtime.status !== 'ready') { pause(); return; }
     const result = step(machineRef.current, current.runtime, nmaxRef.current);
-    commit({ runtime: result.runtime, trace: result.trace ? [...current.trace, result.trace] : current.trace });
-    if (result.runtime.status !== 'ready') pause();
+    const trace = result.trace ? [...current.trace, result.trace] : current.trace;
+    commit({ runtime: result.runtime, trace });
+    if (result.runtime.status !== 'ready') { pause(); persistence?.halted(machineRef.current,input,result.runtime,trace); }
   }
   function play() {
     if (playing || sessionRef.current.runtime.status !== 'ready' || mode !== 'RUN' || !validNmax || inputErrors.length > 0) return;
@@ -86,11 +99,11 @@ export function useMachineSession() {
       setError((e as Error).message);
     }
   }
-  function loadMachine(raw: unknown, id: string) {
+  function loadMachine(raw: unknown, id: string, saved?: SavedMachine) {
     pause();
     try {
       const loaded = parseMachine(raw);
-      const nextInput = loaded.input ?? '';
+      const nextInput = saved?.input ?? loaded.input ?? '';
       const next = createRuntime(loaded, nextInput);
       machineRef.current = loaded;
       setMachine(loaded);
@@ -99,13 +112,19 @@ export function useMachineSession() {
       setNameDraft(loaded.initialState);
       setRuleDraft(newRule(loaded.initialState, loaded));
       setEditingRule(null);
-      setPositions({});
-      setPresetId(id);
+      const nextPositions = saved?.positions ?? {};
+      positionsRef.current = nextPositions; updatePositions(nextPositions);
+      setPresetId(id.startsWith('saved:')?'custom':id);
+      if (persistence) {
+        const limit = saved?.nmax ?? 1000;
+        updateNmax(String(limit)); nmaxRef.current = limit; updateSpeed(saved?.speed ?? 3);
+        persistence.loaded(loaded,id,saved);
+      }
       commit({ runtime: next, trace: [] });
       setSessionVersion(v => v + 1);
       setError(null);
       setEditNotice(null);
-      setMode(id === 'empty' ? 'EDIT' : 'RUN');
+      updateMode(saved?.mode ?? (id === 'empty' ? 'EDIT' : 'RUN'));
     } catch (e) {
       setError((e as Error).message);
     }
@@ -117,6 +136,7 @@ export function useMachineSession() {
       setError(errors[0]);
       return;
     }
+    persistence?.changed({input:value});
     reset(value);
   }
   async function importFile(file: File) {
@@ -156,6 +176,7 @@ export function useMachineSession() {
       commit({ runtime, trace: [] });
       setSessionVersion(v => v + 1);
       setPresetId('custom');
+      persistence?.edited(next,inputProblems.length ? '' : input);
       setError(inputProblems[0] ?? null);
       setEditNotice(null);
       return true;

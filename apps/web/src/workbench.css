@@ -963,3 +963,11 @@
 .workbench-root .trace-rows { flex:1; min-height:0; overflow:auto; }
 .workbench-root .trace-rows thead { position:sticky; top:0; background:var(--bg); }
 .workbench-root .trace-empty { margin:8px 12px; font-size:12px; color:var(--muted); }
+.workspace-loading { padding:24px; font:14px "Kode Mono Variable",monospace; color:#c5f66b; background:#080b08; min-height:100dvh; }
+.workbench-root .workspace-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.workbench-root .workspace-library > *, .workbench-root .saved-history { flex-shrink:0; }
+.workbench-root .saved-history { width:100%; border-top:1px solid var(--line); padding-top:16px; }
+.workbench-root .saved-history > p { margin-bottom:12px; }
+.workbench-root .saved-run-detail { border:1px solid var(--line); margin-top:12px; padding:12px; overflow-wrap:anywhere; }
+.workbench-root .saved-run-detail .trace-rows { max-height:360px; }
+.workbench-root .wb-page > .live-trace { flex:none; max-height:320px; }

@@ -23,7 +23,7 @@ solo impiden ejecutar la maquina.
 
 **Integracion actual:** el nuevo workbench esta disponible en `/workbench.html`; conserva el motor, la CLI y la alfa en `/`. La cinta permite explorar posiciones, la traza en vivo se puede consultar sin pausar y la CLI imprime cada paso. Ver [cierre de Theory](docs/theory-closure.md).
 
-Pendientes de UX/UI: persistencia de maquinas e historial, Teaching Mode, sonido, zoom/pan y validacion final del diseño. Multicinta y Tauri quedan fuera del alcance acordado. No se afirma una calificacion ni aprobacion docente.
+El workbench guarda maquinas y ejecuciones localmente con IndexedDB. Pendientes de UX/UI: Teaching Mode, sonido, zoom/pan, formularios de definicion y validacion final del diseño. Multicinta y Tauri quedan fuera del alcance acordado. No se afirma una calificacion ni aprobacion docente.
 
 **Entrega obligatoria:** motor de una cinta basado en la 7-tupla formal,
 definiciones JSON, UI web, ASCII/CLI, traza, limite de pasos y presets.
@@ -36,6 +36,7 @@ definiciones JSON, UI web, ASCII/CLI, traza, limite de pasos y presets.
 - [Skill verify local: tests, browser/CLI smoke, evidencia](.agents/skills/verify/SKILL.md)
 - [Estado y limites de la alfa](docs/alpha-status.md)
 - [Cierre funcional y rubrica de Theory](docs/theory-closure.md)
+- [Workspace local, Library e History](docs/workspace-persistence.md)
 - [Contexto de producto y restricciones](PRODUCT.md)
 - [Registro de la fase 0](docs/phase-0.md)
 - [Asignacion de la profesora y rubrica](docs/assignment.md)

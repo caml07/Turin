@@ -5,6 +5,7 @@ comportamientos implementados, no el backlog futuro.
 
 | Feature | Superficie | Prueba automatizada |
 | --- | --- | --- |
+| Workspace local: maquinas, restauracion e historial | React + IndexedDB | `e2e/workspace.spec.ts` |
 | Workbench / Theory: cinta bilateral, traza en vivo y presets | React | `e2e/workbench.spec.ts` |
 | [Ejecutar en web](web-execution.md) | React | `scripts/smoke-browser.sh` + `App.test.tsx` |
 | [CLI ASCII](cli.md) | Node | `pnpm smoke` + `format.test.ts` |

@@ -8,6 +8,9 @@ import { useMountEffect } from './hooks';
 import { DisplaySettings } from './DisplaySettings';
 import { TapeWindow } from './TapeWindow';
 import { TraceTable } from './TraceTable';
+import { loadLocal, type SavedMachine } from './workspaceStorage';
+import { useWorkspace } from './useWorkspace';
+import { WorkspaceLibrary, WorkspaceHistory } from './WorkspaceLibrary';
 import { crtOptions, readDisplayPreferences, saveDisplayPreferences, type DisplayPreferences } from './displayPreferences';
 
 type View = 'machine' | 'library' | 'history' | 'settings';
@@ -21,8 +24,21 @@ const navItems = [
   { id: 'settings', label: 'Settings', icon: '7177d.svg' },
 ] as const;
 
+type LoadedWorkspace = Awaited<ReturnType<typeof loadLocal>>;
 export function Workbench() {
-  const s = useMachineSession();
+  const [loaded,setLoaded] = useState<{data:LoadedWorkspace;available:boolean}|null>(null);
+  useMountEffect(()=>{
+    let cancelled = false;
+    const fallback = ():LoadedWorkspace => ({workspace:{active:null,machines:[]},history:[]});
+    loadLocal().then(data=>{if(!cancelled)setLoaded({data,available:true});},()=>{if(!cancelled)setLoaded({data:fallback(),available:false});});
+    return ()=>{cancelled=true;};
+  });
+  return loaded ? <WorkspaceScreen data={loaded.data} available={loaded.available}/> : <main className="workspace-loading" role="status">TURIN / Loading local workspace…</main>;
+}
+function WorkspaceScreen({data,available}: {data:LoadedWorkspace;available:boolean}) {
+  const initial = data.workspace.active ?? {key:'binary-increment',machine:parseMachine(presets['binary-increment']),input:parseMachine(presets['binary-increment']).input??'',positions:{},nmax:1000,speed:3,mode:'RUN' as const};
+  const local = useWorkspace({...data,workspace:{...data.workspace,active:initial}},available);
+  const s = useMachineSession(initial,local.events);
   const { machine, runtime, mode, session, playing, selected, input, canChange, canExecute, error } = s;
   const [view, setView] = useState<View>('machine');
   const [tab, setTab] = useState<Tab>('graph');
@@ -42,7 +58,7 @@ export function Workbench() {
     setPreferences(next);
     saveDisplayPreferences(next);
   }
-  function load(id: string) { s.loadMachine(presets[id], id); setView('machine'); setTab('graph'); }
+  function load(id: string, record?: SavedMachine) { if(record) s.loadMachine(record.machine,id,record); else if (id !== 'custom') s.loadMachine(presets[id], id); else return; setView('machine'); setTab('graph'); }
   function enterEdit() { s.reset(); s.setMode('EDIT'); setView('machine'); setTab('graph'); }
   function navigate(next: View) { s.pause(); setView(next); }
   function changeSpeed(value: number) { s.setSpeed(value); if (playing) { s.pause(); s.timerRef.current = setInterval(s.advance, Math.round(1000 / value)); s.setPlaying(true); } }
@@ -56,7 +72,7 @@ export function Workbench() {
         <div className="rail-mark">TM</div>
         <div className="sidebar-content" inert={collapsed}>
           <section className="side-section"><p className="eyebrow">WORKSPACE</p><div className="selector workspace-selector"><span className="workspace-emblem"><img src={`${A}/fdb7f.svg`} alt=""/></span><span className="selector-copy"><strong>Workspace 01</strong><small>Personal workspace</small></span></div></section>
-          <nav className="side-nav" aria-label="Workspace">{navItems.map(item => <button className={view === item.id ? 'active' : ''} aria-current={view === item.id ? 'page' : undefined} key={item.id} onClick={() => navigate(item.id)}><img src={`${A}/${item.icon}`} alt=""/><span>{item.label}</span><small>{item.id === 'machine' ? '01' : item.id === 'library' ? '03' : item.id === 'history' ? String(session.trace.length).padStart(2,'0') : ''}</small></button>)}</nav>
+          <nav className="side-nav" aria-label="Workspace">{navItems.map(item => <button className={view === item.id ? 'active' : ''} aria-current={view === item.id ? 'page' : undefined} key={item.id} onClick={() => navigate(item.id)}><img src={`${A}/${item.icon}`} alt=""/><span>{item.label}</span><small>{item.id === 'machine' ? '01' : item.id === 'library' ? String(3+local.workspace.machines.length).padStart(2,'0') : item.id === 'history' ? String(local.history.length).padStart(2,'0') : ''}</small></button>)}</nav>
           <div className="divider"/>
           <section className="side-section machines"><p className="eyebrow">STARTER MACHINES</p><label className="machine-selector selector"><img src={`${A}/fe78e.svg`} alt=""/><select aria-label="Preset" value={s.presetId} onChange={e => load(e.target.value)}>{starterMachines.map(({id}) => <option key={id} value={id}>{id}.json</option>)}{s.presetId === 'empty' && <option value="empty">empty.json</option>}{s.presetId === 'custom' && <option value="custom">{filename}</option>}</select></label>
             <button className="edit-machine" onClick={enterEdit}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4l11-11-4-4L4 16z"/><path d="m13.5 6.5 4 4M4 16l4 4"/></svg><span>Edit machine</span><small>OPEN</small></button>
@@ -65,7 +81,7 @@ export function Workbench() {
             <input ref={s.fileRef} type="file" aria-label="Machine JSON file" accept=".json,application/json" hidden onChange={e => { const file = e.target.files?.[0]; if (file) { void s.importFile(file); setView('machine'); setTab('graph'); } e.target.value = ''; }}/>
             <button className="new-machine" onClick={s.downloadJson}>Export JSON</button>
           </section>
-          <footer className="side-status"><span className="ready-dot"><img src={`${A}/66e3e.svg`} alt=""/></span><span>Ready to build</span><small>LOCAL</small></footer>
+          <footer className="side-status"><span className="ready-dot"><img src={`${A}/66e3e.svg`} alt=""/></span><span role="status">{local.status==='saved'?'Saved locally':local.status==='saving'?'Saving…':'Not saved locally'}</span><small>LOCAL</small></footer>
         </div>
       </aside>
       <section className="machine-view">
@@ -87,7 +103,8 @@ export function Workbench() {
             </section>
             <div className="wb-result" data-crt-protect><button onClick={()=>setTab('trace')}>Execution trace / {session.trace.length} events</button>{runtime.status!=='ready'&&<span className="log-final">{runtime.status.toUpperCase()} / OUTPUT {snapshotTape(runtime,machine.blank)}</span>}</div>
           </div>
-        </> : view === 'library' ? <div className="wb-page"><p>Starter machines / JSON definitions</p>{starterMachines.map(({id,machine:m})=><article className="wb-machine-row" key={id}><div><h2>{m.name}</h2><small>{m.states.length} states · {m.transitions.length} rules</small></div><button onClick={()=>load(id)}>Open machine</button></article>)}<button onClick={()=>load('empty')}>New machine</button><button onClick={()=>s.fileRef.current?.click()}>Import JSON</button></div> : view === 'history' ? <div className="wb-page"><h2>Current execution / {session.trace.length} events</h2><p>{machine.name} · {runtime.status.toUpperCase()}</p><TraceTable key={s.sessionVersion} trace={session.trace} runtime={runtime}/><button onClick={()=>setView('machine')}>Back to machine</button></div> : <DisplaySettings preferences={preferences} onChange={changeDisplay} onBack={()=>setView('machine')}/>}
+        </> : view === 'library' ? <WorkspaceLibrary starters={starterMachines} saved={local.workspace.machines} active={local.workspace.active?.key} onOpen={load} onNew={()=>load('empty')} onImport={()=>s.fileRef.current?.click()} onRemove={local.remove}/> : view === 'history' ? <div className="wb-page"><h2>Current execution / {session.trace.length} events</h2><p>{machine.name} · {runtime.status.toUpperCase()}</p><TraceTable key={s.sessionVersion} trace={session.trace} runtime={runtime}/><WorkspaceHistory history={local.history}/><button onClick={()=>setView('machine')}>Back to machine</button></div> : <DisplaySettings preferences={preferences} onChange={changeDisplay} onBack={()=>setView('machine')}/>}
+        {local.status==='unavailable' && <div className="wb-error" role="status">Local storage is unavailable. Changes are in memory only; export JSON to keep your machine.</div>}
         {(error||!s.validNmax)&&<div className="wb-error" role="alert">{error??'Nmax must be an integer between 1 and 1000000.'}</div>}
       </section>
     </main>
