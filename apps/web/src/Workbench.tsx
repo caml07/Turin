@@ -1,11 +1,12 @@
 import { useRef, useState } from 'react';
 import { parseMachine, readCell, snapshotTape, tapeCells } from '@turin/core';
-import { useMachineSession, presets, themes, type Theme } from './useMachineSession';
+import { useMachineSession, presets } from './useMachineSession';
 import { SessionInspector } from './SessionInspector';
 import { StateGraph } from './StateGraph';
 import { createCRT, type CRTInstance } from '../lab/vendor/crt-effect/crt-effect.js';
 import { useMountEffect } from './hooks';
-import { crtOptions, defaultDisplay, readDisplayPreferences, saveDisplayPreferences, type Display, type DisplayPreferences } from './displayPreferences';
+import { DisplaySettings } from './DisplaySettings';
+import { crtOptions, readDisplayPreferences, saveDisplayPreferences, type DisplayPreferences } from './displayPreferences';
 
 type View = 'machine' | 'library' | 'history' | 'settings';
 type Tab = 'graph' | 'table' | 'input';
@@ -36,7 +37,6 @@ export function Workbench() {
   function changeDisplay(next: DisplayPreferences) {
     const options = crtOptions(next);
     crt.current?.update(options);
-    crt.current?.setEnabled(Boolean(options.enabled));
     setPreferences(next);
     saveDisplayPreferences(next);
   }
@@ -84,7 +84,7 @@ export function Workbench() {
             </section>
             <div className="wb-result" data-crt-protect><button onClick={()=>navigate('history')}>Execution trace / {session.trace.length} events</button>{runtime.status!=='ready'&&<span className="log-final">{runtime.status.toUpperCase()} / OUTPUT {snapshotTape(runtime,machine.blank)}</span>}</div>
           </div>
-        </> : view === 'library' ? <div className="wb-page"><p>Starter machines / JSON definitions</p>{starterMachines.map(({id,machine:m})=><article className="wb-machine-row" key={id}><div><h2>{m.name}</h2><small>{m.states.length} states · {m.transitions.length} rules</small></div><button onClick={()=>load(id)}>Open machine</button></article>)}<button onClick={()=>load('empty')}>New machine</button><button onClick={()=>s.fileRef.current?.click()}>Import JSON</button></div> : view === 'history' ? <div className="wb-page"><h2>Current execution / {session.trace.length} events</h2><p>{machine.name} · {runtime.status.toUpperCase()}</p>{session.trace.length===0?<p>No transitions yet.</p>:<div className="trace-scroll"><table><thead><tr><th>Step</th><th>From</th><th>Read</th><th>Write</th><th>Move</th><th>To</th><th>Head</th></tr></thead><tbody>{session.trace.map(t=><tr key={t.step}><td>{t.step}</td><td>{t.from}</td><td>{t.read}</td><td>{t.write}</td><td>{t.move}</td><td>{t.to}</td><td>{t.headBefore} → {t.headAfter}</td></tr>)}</tbody></table></div>}<button onClick={()=>setView('machine')}>Back to machine</button></div> : <div className="wb-page"><h2>Display</h2><p>Adjust the phosphor display. Changes apply immediately and are saved on this device.</p><label>Display mode <select aria-label="Display mode" value={display} onChange={e=>changeDisplay({...preferences, mode:e.target.value as Display})}><option value="digital">Digital</option><option value="clean">Clean CRT</option><option value="authentic">Authentic CRT</option></select></label><div className="wb-intensity" data-crt-protect><label htmlFor="crt-intensity">CRT intensity <output>{display==='digital'?0:preferences.intensity}%</output></label><input id="crt-intensity" aria-label="CRT intensity" type="range" min={0} max={100} step={5} value={display==='digital'?0:preferences.intensity} disabled={display==='digital'} onChange={e=>changeDisplay({...preferences,intensity:Number(e.target.value)})}/><div className="wb-range-labels"><span>0 / Off</span><span>100 / Full effect</span></div><p>{display==='digital'?'Choose Authentic or Clean CRT to adjust the filter.':'Controls scanlines, curvature, grain, phosphor mask and vignette.'}</p></div><label>Phosphor palette <select aria-label="Hardware theme" value={preferences.theme} onChange={e=>changeDisplay({...preferences, theme:e.target.value as Theme})}>{themes.map(t=><option key={t.key} value={t.key}>{t.name}</option>)}</select></label><button onClick={()=>changeDisplay({...defaultDisplay})}>Restore display defaults</button><button onClick={()=>setView('machine')}>Back to machine</button></div>}
+        </> : view === 'library' ? <div className="wb-page"><p>Starter machines / JSON definitions</p>{starterMachines.map(({id,machine:m})=><article className="wb-machine-row" key={id}><div><h2>{m.name}</h2><small>{m.states.length} states · {m.transitions.length} rules</small></div><button onClick={()=>load(id)}>Open machine</button></article>)}<button onClick={()=>load('empty')}>New machine</button><button onClick={()=>s.fileRef.current?.click()}>Import JSON</button></div> : view === 'history' ? <div className="wb-page"><h2>Current execution / {session.trace.length} events</h2><p>{machine.name} · {runtime.status.toUpperCase()}</p>{session.trace.length===0?<p>No transitions yet.</p>:<div className="trace-scroll"><table><thead><tr><th>Step</th><th>From</th><th>Read</th><th>Write</th><th>Move</th><th>To</th><th>Head</th></tr></thead><tbody>{session.trace.map(t=><tr key={t.step}><td>{t.step}</td><td>{t.from}</td><td>{t.read}</td><td>{t.write}</td><td>{t.move}</td><td>{t.to}</td><td>{t.headBefore} → {t.headAfter}</td></tr>)}</tbody></table></div>}<button onClick={()=>setView('machine')}>Back to machine</button></div> : <DisplaySettings preferences={preferences} onChange={changeDisplay} onBack={()=>setView('machine')}/>}
         {(error||!s.validNmax)&&<div className="wb-error" role="alert">{error??'Nmax must be an integer between 1 and 1000000.'}</div>}
       </section>
     </main>

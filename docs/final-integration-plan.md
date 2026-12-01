@@ -23,7 +23,7 @@ Fuente academica: docs/assignment.md; la entrega docente exige web y CLI ASCII, 
 - G4 Editor: preview reutiliza applyEdit y SessionInspector, grafo SVG con etiquetas/roles y tabla real; faltan zoom/pan/fit, formulario de definicion y pruebas adicionales de importacion.
 - G5 Simulation: reutilizar core sin duplicar semantica; cinta bilateral, controles, Nmax, teaching, historial completo y resultados.
 - G6 Sound Design: audicion manual, manifiesto de cues/licencias, implementacion y verificacion de audio sin saturacion.
-- G7 Settings: SVG CRT, intensidad 0–100%, paletas y preferencias locales implementados en preview. Viewport escritorio 1440 × 680 verificado sin scroll global. Pendientes audio, calibracion final y matriz ampliada de accesibilidad/pantallas.
+- G7 Settings: SVG CRT, intensidad 0–100%, ocho ajustes avanzados individuales, paletas y preferencias locales implementados en preview. Viewport escritorio 1440 × 680 verificado sin scroll global. Pendientes audio, calibracion final y matriz ampliada de accesibilidad/pantallas.
 - G8 Theory: presets.json agregado como fuente consistente con presets existentes; CLI step realmente interactivo en TTY, run continuo; traza completa; multiplicacion unaria documentada; pnpm verify:full y smoke real; README reproducible.
 - G9 UX/UI: 6 interacciones grabadas, prueba con voluntario, evidencias, PDF y Design System; confirmar adaptacion de escritorio con docente.
 
