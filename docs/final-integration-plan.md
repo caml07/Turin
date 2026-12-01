@@ -12,13 +12,13 @@ Fuente academica: docs/assignment.md; la entrega docente exige web y CLI ASCII, 
 2. EDIT separado de RUN; reinicio antes de cambiar la definicion. Un modelo compartido entre tabla y grafo. Zoom/pan/fit, edicion de estados y reglas, validacion determinista.
 3. Standard Step = una transicion formal. Teaching Mode = READ/ROUTE/WRITE/MOVE/STATE, avance manual o automatico lento, proyeccion de una sola transicion del core. Contador y traza se actualizan una vez; pausa/reinicio cancela fases pendientes.
 4. Sound design exclusivamente con muestras seleccionadas manualmente: Casino place/cardPlace (cinta), Digital pep/bop (menu), pong/pong2 (error), puck y select (navegacion/maquina), Sci-fi forceField (acciones especiales). Verificar archivo y licencia, audicionar variantes, no inventar sonidos ni generar audio. Separar volumen de interfaz y simulacion, mute, preview; limitar cadencia en Play. Sin musica ni sonidos constantes.
-5. Authentic CRT predeterminado si pasa pruebas de legibilidad; Clean CRT y Digital disponibles. Comparar vault66-crt-effect y crt-effect en la misma UI, contra docs/references/. Mantener Phosphor/Amber/Ice/Paper. Distorsion no debe romper coordenadas del editor ni foco. Sin parpadeo por defecto, respetar reduced motion. Conservar solo dependencia ganadora si demuestra utilidad.
+5. Authentic CRT predeterminado si pasa pruebas de legibilidad; Clean CRT y Digital disponibles. Comparacion inicial realizada: el usuario eligio SVG CRT (crt-effect v1.1.6) el 01/12/2026. Vault66 descartado para produccion. Ver docs/crt-lab.md. Mantener Phosphor/Amber/Ice/Paper. Distorsion no debe romper coordenadas del editor ni foco. Sin parpadeo por defecto, respetar reduced motion. Conservar solo dependencia ganadora si demuestra utilidad.
 
 ## Gates verificables
 
 - G0 Baseline: rama aislada desde alpha; incorporar investigacion de dev sin perder README de alpha ni trabajo ajeno; pnpm verify:full.
 - G1 Handoff: recuperar codigo/vistas del prototipo original, cotejar 12 mockups y tokens; no sustituir por mockups estaticos.
-- G2 CRT Lab: comparar ambos paquetes con captura real, arrastre, formularios, rendimiento y accesibilidad; registrar decision/licencias.
+- G2 CRT Lab: comparacion inicial, arrastre y formularios en Chromium completados; SVG CRT elegido. Pendiente calibracion sobre el prototipo final, rendimiento, accesibilidad y retiro del laboratorio experimental.
 - G3 Workbench: navegacion, Library, Workspace e History; persistencia local acotada y recuperacion de errores.
 - G4 Editor: reutilizar applyEdit; grafo SVG legible, roles, reglas, tabla, JSON; conservar maquina previa si importacion falla.
 - G5 Simulation: reutilizar core sin duplicar semantica; cinta bilateral, controles, Nmax, teaching, historial completo y resultados.

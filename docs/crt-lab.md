@@ -1,6 +1,6 @@
 # CRT Lab - comparacion de renderizadores
 
-Estado: experimento reproducible en feat/prototype-integration, no decision final de producto.
+Estado: comparacion realizada; SVG CRT elegido por el usuario para la integracion final (01/12/2026). La calibracion de produccion sigue pendiente.
 
 ## Ejecutar
 
@@ -24,4 +24,4 @@ Se ejecutaron los dos recorridos Playwright de `e2e/crt-lab.spec.ts` en Chromium
 
 Capturas `run.png` y `editor.png` por variante en `.verification/evidence/playwright-run/` (no versionadas). Comparativa local `~/Pictures/turin-crt-lab-compare.jpg`. La captura SVG revela deformacion de bordes; Vault66 tiene una capa de lineas mas marcada y menos profundidad geometrica. Comparar con `docs/references/crt-terminal-system-monitor.png` y las referencias RobCo. La foto de monitor de la alfa se mantiene solo para tener un baseline comun; la nueva UI no deberia distorsionar una foto de carcasa dentro de otra pantalla.
 
-**Recomendacion provisional:** SVG CRT, porque ofrece curvatura real y parametros de mascara/grano. Calibrar sobre la interfaz final del prototipo, con grafos protegidos, tema por tema, y medir CPU/GPU y legibilidad antes de aprobar el renderer. La captura actual no acredita contraste WCAG ni rendimiento; tampoco verifica Firefox, Safari, touch o curvatura no protegida. Elegir uno solo para la app final y retirar el otro junto con el experimento cuando se cierre G2.
+**Decision aprobada:** SVG CRT (`crt-effect` v1.1.6, revision fijada arriba) sera el unico renderer CRT de produccion. Vault66 queda descartado para la app final; se conserva temporalmente en el laboratorio para reproducir la comparacion. Calibrar sobre la interfaz final del prototipo, con grafos protegidos, tema por tema, y medir CPU/GPU y legibilidad antes de cerrar G2. La captura actual no acredita contraste WCAG ni rendimiento; tampoco verifica Firefox, Safari, touch o curvatura no protegida. Retirar Vault66 y el laboratorio de la rama final al completar la integracion; conservar el registro y la licencia del renderer elegido.
