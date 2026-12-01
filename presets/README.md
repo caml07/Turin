@@ -12,6 +12,8 @@ en JavaScript para producir resultados: el motor universal lee
 | Busy Beaver (2 estados) | cadena vacia | `1111` | ACCEPTED / 6 pasos |
 | Unary multiplication | `11#111` | `111111` | ACCEPTED / 145 pasos |
 
+El catalogo academico [presets.json](../presets.json) contiene los tres presets requeridos; el template Empty permanece separado. Las pruebas comprueban la equivalencia con los archivos individuales y sus resultados.
+
 ## Empty / new machine
 
 `empty.json` inicia sin transiciones y con los tres estados formales

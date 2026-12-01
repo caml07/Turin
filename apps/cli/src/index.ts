@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { readFile } from 'node:fs/promises';
+import { createInterface } from 'node:readline';
 import { createRuntime, parseMachine, run, step } from '@turin/core';
 import { formatRun, formatSummary, formatTape, formatTrace } from './format';
 
@@ -11,7 +12,7 @@ const HELP = [
   '  turin --help',
   '',
   'Defaults: --machine presets/binary-increment.json, --mode run, --nmax 1000.',
-  'Step mode prints the tape after each executed transition; run prints the final trace.'
+  'Step mode waits for Enter before each transition (q to stop); run prints the final trace.'
 ].join('\n');
 
 function option(args: string[], name: string): string | undefined {
@@ -43,13 +44,26 @@ export async function main(args = process.argv.slice(2)): Promise<void> {
   console.log('TURIN // ' + machine.name);
   console.log('INPUT: ' + JSON.stringify(input));
   console.log(formatTape(runtime, machine.blank));
-  while (runtime.status === 'ready') {
-    const result = step(machine, runtime, nmax);
-    runtime = result.runtime;
-    if (result.trace) console.log('\n' + formatTrace(result.trace));
-    console.log(formatTape(runtime, machine.blank));
+  const terminal = createInterface({ input: process.stdin, crlfDelay: Infinity });
+  const lines = terminal[Symbol.asyncIterator]();
+  try {
+    while (runtime.status === 'ready') {
+      console.log('Enter = step / q = quit');
+      const command = await lines.next();
+      if (command.done || command.value.trim().toLowerCase() === 'q') {
+        console.log('STOPPED BY USER / STEPS: ' + runtime.steps + ' / STATE: ' + runtime.state);
+        return;
+      }
+      if (command.value.trim() !== '') continue;
+      const result = step(machine, runtime, nmax);
+      runtime = result.runtime;
+      if (result.trace) console.log('\n' + formatTrace(result.trace));
+      console.log(formatTape(runtime, machine.blank));
+    }
+    console.log('\n' + formatSummary(machine, runtime));
+  } finally {
+    terminal.close();
   }
-  console.log('\n' + formatSummary(machine, runtime));
 }
 
 if (process.argv[1] && /(?:index\.ts|cli\.mjs)$/.test(process.argv[1])) {

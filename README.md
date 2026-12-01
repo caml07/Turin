@@ -42,6 +42,8 @@ solo despues de cumplir los requisitos evaluados.
 - [FRD: requisitos funcionales](docs/requirements.md)
 - [NFR: requisitos no funcionales](docs/non-functional-requirements.md)
 - [Investigacion visual retro-terminal y brief preliminar](docs/design-research.md)
+- [Sound design: reel de referencia, eventos UX y repositorios de SFX](docs/sound-design-research.md)
+- [Integracion final aprobada (Theory + UX/UI)](docs/final-integration-plan.md)
 - [Sketch 01 y previews estaticos del monitor](docs/design-sketch-01.md)
 - [Fotos reales de los cuatro monitores (direccion aprobada)](assets/frames/photographic/README.md)
 - [Exploraciones SVG previas (no aprobadas como diseño final)](assets/frames/README.md)
@@ -78,6 +80,8 @@ node apps/cli/dist/cli.mjs --machine presets/busy-beaver-2.json --input '' --mod
 node apps/cli/dist/cli.mjs --machine presets/unary-multiplication.json --input '11#111' --mode run
 node apps/cli/dist/cli.mjs --machine presets/empty.json --input '' --mode run
 ```
+
+El archivo `presets.json` agrupa las tres maquinas requeridas; la web lo usa directamente y los archivos individuales siguen disponibles para la CLI. Las pruebas verifican que sean equivalentes. En `--mode step`, Enter ejecuta una transicion y `q` o EOF detienen la sesion sin clasificarla como rechazo.
 
 La alfa incluye **Binary increment**, **Busy Beaver (2 states)** y
 **Unary multiplication**, ademas de **Empty / new machine**, un template

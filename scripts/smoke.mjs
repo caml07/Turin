@@ -12,10 +12,11 @@ const multiplication = 'presets/unary-multiplication.json';
 const empty = 'presets/empty.json';
 const evidence = [];
 
-function invoke(command, args) {
+function invoke(command, args, input) {
   const result = spawnSync(command, args, {
     cwd: root,
     encoding: 'utf8',
+    input,
     timeout: 60_000,
     env: process.env
   });
@@ -23,14 +24,15 @@ function invoke(command, args) {
   return { code: result.status, output: (result.stdout ?? '') + (result.stderr ?? '') };
 }
 
-function scenario(name, args, expectedCode, patterns) {
-  const result = invoke(process.execPath, ['apps/cli/dist/cli.mjs', ...args]);
+function scenario(name, args, expectedCode, patterns, input, forbidden = []) {
+  const result = invoke(process.execPath, ['apps/cli/dist/cli.mjs', ...args], input);
   evidence.push('### ' + name + '\n$ node apps/cli/dist/cli.mjs ' + args.map(JSON.stringify).join(' ') +
     '\nexit=' + result.code + '\n' + result.output);
   assert.equal(result.code, expectedCode, name + ' exit status');
   for (const regex of patterns) {
     assert.match(result.output, regex, name + ': expected ' + regex);
   }
+  for (const regex of forbidden) assert.doesNotMatch(result.output, regex, name);
   console.log('PASS: ' + name);
 }
 
@@ -42,7 +44,13 @@ scenario('binary run', ['--machine', binary, '--input', '1011'], 0, [
 ]);
 scenario('binary step', ['--machine', binary, '--input', '1011', '--mode', 'step'], 0, [
   /STEP 001/, /STATUS: ACCEPTED/, /OUTPUT: 1100/
-]);
+], '\n'.repeat(8));
+scenario('interactive step then quit', ['--machine', binary, '--input', '1011', '--mode', 'step'], 0, [
+  /STEP 001/, /STOPPED BY USER/
+], '\nq\n', [/STEP 002/, /STATUS: ACCEPTED/]);
+scenario('interactive EOF', ['--machine', binary, '--input', '1011', '--mode', 'step'], 0, [
+  /STOPPED BY USER/
+], '', [/STEP 001/, /STATUS: ACCEPTED/]);
 scenario('busy beaver', ['--machine', beaver, '--input', ''], 0, [
   /STEPS: 6/, /STATUS: ACCEPTED/, /OUTPUT: 1111/
 ]);

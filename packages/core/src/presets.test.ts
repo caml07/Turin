@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { createRuntime, parseMachine, run, snapshotTape } from './index';
 import beaver from '../../../presets/busy-beaver-2.json';
 import empty from '../../../presets/empty.json';
+import binary from '../../../presets/binary-increment.json';
+import multiply from '../../../presets/unary-multiplication.json';
+import catalog from '../../../presets.json';
 
 describe('Busy Beaver two-state machine', () => {
   it('halts after six transitions leaving four ones', () => {
@@ -22,5 +25,20 @@ describe('Empty editor template', () => {
     expect(result.runtime.status).toBe('undefined');
     expect(result.runtime.steps).toBe(0);
     expect(result.trace).toEqual([]);
+  });
+});
+
+
+describe('academic presets.json deliverable', () => {
+  it('contains the three required machine definitions and matches standalone CLI files', () => {
+    expect(catalog).toEqual([binary, beaver, multiply]);
+    const outputs = catalog.map(raw => {
+      const machine = parseMachine(raw);
+      const result = run(machine, createRuntime(machine, machine.input ?? ''), 1000);
+      expect(result.runtime.status).toBe('accepted');
+      expect(result.trace).toHaveLength(result.runtime.steps);
+      return snapshotTape(result.runtime, machine.blank);
+    });
+    expect(outputs).toEqual(['1100', '1111', '111111']);
   });
 });

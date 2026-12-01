@@ -2,9 +2,7 @@ import { useRef, useState } from 'react';
 import { AlertCircle, ArrowDownToLine, Check, CirclePause, CirclePlay, Clock3, FileUp, RotateCcw, StepForward, TerminalSquare, Settings2, Monitor } from 'lucide-react';
 import { applyEdit, createRuntime, parseMachine, readCell, snapshotTape, step, tapeCells, validateInput } from '@turin/core';
 import type { Machine, MachineEdit, Runtime, TraceEntry, Transition } from '@turin/core';
-import binary from '../../../presets/binary-increment.json';
-import beaver from '../../../presets/busy-beaver-2.json';
-import multiplication from '../../../presets/unary-multiplication.json';
+import catalog from '../../../presets.json';
 import emptyMachine from '../../../presets/empty.json';
 import geometry from '../../../assets/frames/photographic/processed/geometry.json';
 import { useMountEffect } from './hooks';
@@ -22,12 +20,10 @@ const themes: { key: Theme; name: string; hardware: string }[] = [
 ];
 const presets: Record<string, unknown> = {
   empty: emptyMachine,
-  'binary-increment': binary,
-  'busy-beaver-2': beaver,
-  'unary-multiplication': multiplication
+  ...Object.fromEntries(catalog.map(machine => [machine.id, machine]))
 };
-const initialMachine = parseMachine(binary);
-const initialInput = binary.input;
+const initialMachine = parseMachine(presets['binary-increment']);
+const initialInput = initialMachine.input ?? '';
 const initialSession = (): Session => ({ runtime: createRuntime(initialMachine, initialInput), trace: [] });
 function newRule(from: string, machine: Machine): Transition {
   const read = machine.tapeAlphabet.find(symbol => !machine.transitions.some(t => t.from === from && t.read === symbol)) ?? machine.tapeAlphabet[0];
