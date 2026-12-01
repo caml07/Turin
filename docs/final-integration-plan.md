@@ -1,0 +1,32 @@
+# Turin - integracion final Theory + UX/UI
+
+Estado: alcance aprobado en grilling del 30/11/2026; implementacion por gates.
+Base: alpha/web-interface (e1d5a7a); referencias de dev (19e5779).
+Prototipo original: https://www.figma.com/proto/Sqi5Gx14KUgUPvWeCb7OW3/Retro-Turing?node-id=56-3&starting-point-node-id=56%3A3
+Mockups UX/UI: https://www.figma.com/design/Sqi5Gx14KUgUPvWeCb7OW3/Retro-Turing?node-id=128-10
+Fuente academica: docs/assignment.md; la entrega docente exige web y CLI ASCII, motor formal de una cinta, JSON, traza, Nmax, tres presets y README.
+
+## Decisiones aprobadas
+
+1. Un workspace local, maquinas e historial acotado en IndexedDB; preferencias en localStorage. Sin backend, cuentas ni sincronizacion. Importar/exportar JSON sigue disponible aun sin persistencia.
+2. EDIT separado de RUN; reinicio antes de cambiar la definicion. Un modelo compartido entre tabla y grafo. Zoom/pan/fit, edicion de estados y reglas, validacion determinista.
+3. Standard Step = una transicion formal. Teaching Mode = READ/ROUTE/WRITE/MOVE/STATE, avance manual o automatico lento, proyeccion de una sola transicion del core. Contador y traza se actualizan una vez; pausa/reinicio cancela fases pendientes.
+4. Sound design exclusivamente con muestras seleccionadas manualmente: Casino place/cardPlace (cinta), Digital pep/bop (menu), pong/pong2 (error), puck y select (navegacion/maquina), Sci-fi forceField (acciones especiales). Verificar archivo y licencia, audicionar variantes, no inventar sonidos ni generar audio. Separar volumen de interfaz y simulacion, mute, preview; limitar cadencia en Play. Sin musica ni sonidos constantes.
+5. Authentic CRT predeterminado si pasa pruebas de legibilidad; Clean CRT y Digital disponibles. Comparar vault66-crt-effect y crt-effect en la misma UI, contra docs/references/. Mantener Phosphor/Amber/Ice/Paper. Distorsion no debe romper coordenadas del editor ni foco. Sin parpadeo por defecto, respetar reduced motion. Conservar solo dependencia ganadora si demuestra utilidad.
+
+## Gates verificables
+
+- G0 Baseline: rama aislada desde alpha; incorporar investigacion de dev sin perder README de alpha ni trabajo ajeno; pnpm verify:full.
+- G1 Handoff: recuperar codigo/vistas del prototipo original, cotejar 12 mockups y tokens; no sustituir por mockups estaticos.
+- G2 CRT Lab: comparar ambos paquetes con captura real, arrastre, formularios, rendimiento y accesibilidad; registrar decision/licencias.
+- G3 Workbench: navegacion, Library, Workspace e History; persistencia local acotada y recuperacion de errores.
+- G4 Editor: reutilizar applyEdit; grafo SVG legible, roles, reglas, tabla, JSON; conservar maquina previa si importacion falla.
+- G5 Simulation: reutilizar core sin duplicar semantica; cinta bilateral, controles, Nmax, teaching, historial completo y resultados.
+- G6 Sound Design: audicion manual, manifiesto de cues/licencias, implementacion y verificacion de audio sin saturacion.
+- G7 Settings: CRT, paletas, audio, accesibilidad y persistencia de preferencias; viewport reducido.
+- G8 Theory: presets.json agregado como fuente consistente con presets existentes; CLI step realmente interactivo en TTY, run continuo; traza completa; multiplicacion unaria documentada; pnpm verify:full y smoke real; README reproducible.
+- G9 UX/UI: 6 interacciones grabadas, prueba con voluntario, evidencias, PDF y Design System; confirmar adaptacion de escritorio con docente.
+
+## Scope y entrega
+
+No multicinta, Tauri, instaladores, API, base de datos remota, marketplace ni colaboracion en vivo. Priorizar G8 si la entrega academica requiere cierre inmediato. No afirmar aprobacion docente ni entrega Blackboard sin evidencia. La integracion no autoriza push, merge a dev/main o deploy automaticos.
