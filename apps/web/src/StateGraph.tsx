@@ -1,11 +1,13 @@
 import { useRef, useState } from 'react';
 import type { MouseEvent, PointerEvent } from 'react';
-import type { Machine } from '@turin/core';
+import type { Machine, TraceEntry } from '@turin/core';
 
 export type NodePosition = { x: number; y: number };
 
 type GraphProps = {
   machine: Machine;
+  detailed?: boolean;
+  applied?: TraceEntry;
   state: string;
   selected: string | null;
   editable: boolean;
@@ -22,23 +24,33 @@ const WIDTH = 480;
 const HEIGHT = 288;
 
 function coordinates(event: MouseEvent<SVGElement> | PointerEvent<SVGElement>, svg: SVGSVGElement): NodePosition {
+  const height = Number(svg.getAttribute('viewBox')?.split(' ')[3]) || HEIGHT;
+  const matrix = svg.getScreenCTM?.();
+  if (matrix && typeof DOMPoint !== 'undefined') {
+    const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
+    return { x: Math.max(20, Math.min(WIDTH - 20, point.x)), y: Math.max(20, Math.min(height - 20, point.y)) };
+  }
   const rect = svg.getBoundingClientRect();
-  if (!rect.width || !rect.height) return { x: WIDTH / 2, y: HEIGHT / 2 };
+  if (!rect.width || !rect.height) return { x: WIDTH / 2, y: height / 2 };
   return {
     x: Math.max(20, Math.min(WIDTH - 20, (event.clientX - rect.left) * WIDTH / rect.width)),
-    y: Math.max(20, Math.min(HEIGHT - 20, (event.clientY - rect.top) * HEIGHT / rect.height))
+    y: Math.max(20, Math.min(height - 20, (event.clientY - rect.top) * height / rect.height))
   };
 }
 
 export function StateGraph({
-  machine, state, selected, editable, positions,
+  machine, detailed = false, applied, state, selected, editable, positions,
   onSelect, onAddState, onMoveState, onConnect, onDeleteState, onMarkAccept
 }: GraphProps) {
   const count = machine.states.length;
-  const radius = count > 12 ? 16 : count > 8 ? 22 : 30;
+  const compactLayout = detailed && count <= 5;
+  const height = compactLayout ? Math.max(168, ...Object.values(positions).map(p => p.y + 40)) : HEIGHT;
+  const radius = compactLayout ? 24 : count > 12 ? 16 : count > 8 ? 22 : 30;
+  const ordered = [machine.initialState, ...machine.states.filter(name => ![machine.initialState, machine.acceptState, machine.rejectState].includes(name)), machine.acceptState, machine.rejectState];
   const centers = new Map(machine.states.map((name, index) => {
     const a = (index / count) * 2 * Math.PI - Math.PI / 2;
-    const point = positions[name] ?? { x: 240 + Math.cos(a) * 155, y: 144 + Math.sin(a) * 91 };
+    const compact = { x: 64 + ordered.indexOf(name) * (352 / Math.max(1, ordered.length - 1)), y: 100 };
+    const point = positions[name] ?? (compactLayout ? compact : { x: 240 + Math.cos(a) * 155, y: 144 + Math.sin(a) * (detailed ? 72 : 91) });
     return [name, point] as const;
   }));
   const gesture = useRef<{ from: string; type: 'connect' | 'move' } | null>(null);
@@ -63,7 +75,7 @@ export function StateGraph({
 
   return <svg
     className={'machine-diagram ' + (editable ? 'is-editable' : '')}
-    viewBox="0 0 480 288"
+    viewBox={`0 0 ${WIDTH} ${height}`}
     role="img"
     aria-label="Turing machine state graph"
     onPointerMove={event => {
@@ -81,10 +93,10 @@ export function StateGraph({
         <path d="M0 0 L7 3.5 L0 7" fill="none" stroke="currentColor" strokeWidth="1.2"/>
       </marker>
     </defs>
-    <rect data-testid="graph-background" width="480" height="288" fill="transparent" onDoubleClick={event => {
+    <rect data-testid="graph-background" width={WIDTH} height={height} fill="transparent" onDoubleClick={event => {
       if (editable) onAddState(coordinates(event, event.currentTarget.ownerSVGElement!));
     }} />
-    {machine.transitions.map((t, index) => {
+    {detailed ? <DetailedEdges machine={machine} centers={centers} radius={radius} applied={applied}/> : machine.transitions.map((t, index) => {
       const from = centers.get(t.from)!;
       const to = centers.get(t.to)!;
       if (t.from === t.to) {
@@ -151,8 +163,47 @@ export function StateGraph({
           fontSize={count > 12 ? 8 : name.length > 6 ? 10 : 13} fill="currentColor">
           {count > 12 && name.length > 4 ? name.slice(0, 3) + '…' : name}
         </text>
+        {detailed && special && <text x={p.x} y={p.y + radius + (active ? 22 : 13)} textAnchor="middle" fontSize="8" fill="currentColor">{name === machine.acceptState ? 'ACCEPT' : 'REJECT'}</text>}
         {active && <circle cx={p.x} cy={p.y + radius + 8} r={3} fill="currentColor"/>}
       </g>;
     })}
   </svg>;
+}
+
+function DetailedEdges({ machine, centers, radius, applied }: { machine: Machine; centers: Map<string, NodePosition>; radius: number; applied?: TraceEntry }) {
+  const groups = new Map<string, typeof machine.transitions>();
+  for (const transition of machine.transitions) {
+    const key = JSON.stringify([transition.from, transition.to]);
+    groups.set(key, [...(groups.get(key) ?? []), transition]);
+  }
+  return <>
+    {Array.from(groups.values(), rules => {
+      const { from, to } = rules[0];
+      const a = centers.get(from)!;
+      const b = centers.get(to)!;
+      const active = rules.some(t => applied?.from === t.from && applied.read === t.read && applied.to === t.to);
+      const reverse = from !== to && groups.has(JSON.stringify([to, from]));
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const length = Math.hypot(dx, dy) || 1;
+      const ux = dx / length, uy = dy / length;
+      const bend = reverse ? 24 : 0;
+      const mid = { x: (a.x+b.x)/2 - uy*bend, y:(a.y+b.y)/2 + ux*bend };
+      const self = from === to;
+      const side = a.y < 84 ? 1 : -1;
+      const path = self
+        ? `M ${a.x-radius*.55} ${a.y+side*radius*.82} C ${a.x-radius*1.7} ${a.y+side*radius*2.4}, ${a.x+radius*1.7} ${a.y+side*radius*2.4}, ${a.x+radius*.55} ${a.y+side*radius*.82}`
+        : `M ${a.x+ux*(radius+2)} ${a.y+uy*(radius+2)} Q ${mid.x} ${mid.y} ${b.x-ux*(radius+4)} ${b.y-uy*(radius+4)}`;
+      const labelX = self ? a.x : (a.x+b.x)/2-uy*bend/2;
+      const labelY = self ? a.y+side*(radius*2.18+4) : (a.y+b.y)/2+ux*bend/2-8;
+      return <g key={JSON.stringify([from,to])} className={active ? 'graph-edge applied-edge' : 'graph-edge'}>
+        <path d={path} fill="none" stroke="currentColor" strokeWidth={active ? 2 : 1.2} markerEnd="url(#arrowhead)"/>
+        <text x={labelX} y={labelY} textAnchor="middle" fontSize={machine.states.length>8?6.5:9.5} fill="currentColor" stroke="var(--bg)" strokeWidth="2.5" paintOrder="stroke" aria-hidden="true">
+          {rules.slice(0,3).map((t,i) => <tspan key={t.read} x={labelX} dy={i ? 11 : 0} className={applied?.from===t.from&&applied.read===t.read&&applied.to===t.to?'applied-rule':''}>{t.read}→{t.write},{t.move}</tspan>)}
+          {rules.length>3 && <tspan x={labelX} dy="10">+{rules.length-3} rules</tspan>}
+        </text>
+        <title>{rules.map(t => `${t.from}: ${t.read} / ${t.write} ${t.move} → ${t.to}`).join('\n')}</title>
+      </g>;
+    })}
+    {(() => { const p = centers.get(machine.initialState)!; return <g className="initial-arrow"><path d={`M ${Math.max(5,p.x-radius-31)} ${p.y} L ${p.x-radius-4} ${p.y}`} stroke="currentColor" fill="none" markerEnd="url(#arrowhead)"/><text x={Math.max(5,p.x-radius-31)} y={p.y-8} fontSize="7" fill="currentColor">START</text></g>; })()}
+  </>;
 }

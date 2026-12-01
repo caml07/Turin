@@ -45,6 +45,7 @@ solo despues de cumplir los requisitos evaluados.
 - [Sound design: reel de referencia, eventos UX y repositorios de SFX](docs/sound-design-research.md)
 - [Integracion final aprobada (Theory + UX/UI)](docs/final-integration-plan.md)
 - [CRT Lab: comparacion de Vault66 y SVG CRT](docs/crt-lab.md)
+- [Handoff Figma y preview funcional del nuevo workbench](docs/handoff/README.md)
 - [Sketch 01 y previews estaticos del monitor](docs/design-sketch-01.md)
 - [Fotos reales de los cuatro monitores (direccion aprobada)](assets/frames/photographic/README.md)
 - [Exploraciones SVG previas (no aprobadas como diseño final)](assets/frames/README.md)
