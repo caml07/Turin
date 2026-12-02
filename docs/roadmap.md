@@ -1,12 +1,45 @@
 # Turin — Roadmap de implementacion (7 dias objetivo)
 
 **Tipo:** Change / plan de ejecucion basado en requisitos y decisiones
-**Estado:** preparado para implementacion, **no ejecutado**
+**Estado:** en ejecucion; alpha web/CLI funcional, P0 todavia incompleto
 **Actualizado:** 2026-11-09
 **Equipo:** dos desarrolladores (usuario y Josue) + asistencia de IA
 **Contexto operativo:** [../context.md](../context.md) · **Plan original:** [plan.md](plan.md)
 
 > **Objetivo:** conseguir una version **academicamente evaluable** en aproximadamente siete dias de trabajo coordinado. Es una meta, **no una estimacion garantizada**. El plazo docente comunicado es de unas tres semanas (aprox. 2026-11-30, por confirmar); el margen sobrante debe reservarse para integracion, pruebas reales de Windows y pulido. No anteponer efectos esteticos a la semantica de Turing.
+
+### Snapshot de la alfa (2026-11-09)
+
+Ya existe `packages/core` (Turing determinista de una cinta), `apps/cli`
+(ASCII independiente), `apps/web` (React/Vite), contrato JSON, incremento
+binario, Busy Beaver 2 y multiplicacion unaria de enteros no negativos
+(separador `#`, 41 transiciones). El navegador muestra cinta, cabezal, estados,
+Play/Pause/Step/Reset/Speed/Nmax, import/export de JSON, inspector
+de lectura y cuatro temas CRT fotograficos. Las pruebas unitarias, build
+y recorridos reales estan definidos en la
+[skill verify](../.agents/skills/verify/SKILL.md).
+
+**No logrado aun:** el inspector contextual completo de enlaces y pulido
+avanzado del editor, Tauri/instaladores, multicinta y QA final
+contra los 100 puntos de rubrica. El editor basico ahora es funcional
+(ver actualizacion inferior). No marcar P0 completo hasta
+que la demo docente completa pase. La multiplicacion unaria no admite
+representacion de numeros negativos; si la profesora la exige,
+extender el contrato del preset y las pruebas.
+
+### Actualizacion: editor alfa y QA (2026-11-09)
+
+**TUR-13 parcialmente implementado**: la capa pura de edicion valida
+altas, bajas y renombres de estados, asignacion de roles y cambios a
+reglas deterministas. La UI permite doble clic sobre el fondo para crear,
+Shift+arrastrar para conectar, arrastrar para mover, y usar el inspector
+como alternativa por teclado. Una maquina editada se ejecuta luego en
+RUN con el mismo core; no es un grafo falso.
+
+**Alcance del editor aun abierto:** seleccionar enlaces directamente y
+editar todas sus reglas desde inspector contextual, exportacion avanzada
+de diagramas y refinamiento de controles/zoom del grafo.
+Ver [estado alfa](alpha-status.md) para evidencia y limites.
 
 ## 1. Marco de decisiones
 
