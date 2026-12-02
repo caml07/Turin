@@ -105,6 +105,8 @@ node apps/cli/dist/cli.mjs --machine presets/empty.json --input '' --mode run
 
 El archivo `presets.json` agrupa las tres maquinas requeridas; la web lo usa directamente y los archivos individuales siguen disponibles para la CLI. Las pruebas verifican que sean equivalentes. En `--mode step`, Enter ejecuta una transicion y `q` o EOF detienen la sesion sin clasificarla como rechazo. Ambos modos imprimen cinta ASCII, cabezal, estado, contador y regla aplicada en cada transicion.
 
+En el workbench, activa **Teaching Mode** en RUN y usa **Next phase** o **Run phases** para recorrer READ → ROUTE → WRITE → MOVE → STATE. La cinta y el cabezal muestran los cambios a medida que avanzan las fases. El contador y la traza registran la transicion al llegar a STATE. Pausar o cancelar las fases devuelve la vista a la ultima transicion completada.
+
 La alfa incluye **Binary increment**, **Busy Beaver (2 states)** y
 **Unary multiplication**, ademas de **Empty / new machine**, un template
 sin reglas que abre directamente el modo EDIT. El incremento de `1011` debe producir `1100`,

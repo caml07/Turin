@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { applyEdit, createRuntime, parseMachine, step, validateInput } from '@turin/core';
-import type { Machine, MachineEdit, Runtime, TraceEntry, Transition } from '@turin/core';
+import type { Machine, MachineEdit, Runtime, StepResult, TraceEntry, Transition } from '@turin/core';
 import catalog from '../../../presets.json';
 import emptyMachine from '../../../presets/empty.json';
 import { useMountEffect } from './hooks';
@@ -10,6 +10,8 @@ import type { WorkspaceEvents } from './useWorkspace';
 
 export type Theme = 'phosphor' | 'amber' | 'ice' | 'paper';
 type Session = { runtime: Runtime; trace: TraceEntry[] };
+export const teachingPhases = ['READ', 'ROUTE', 'WRITE', 'MOVE', 'STATE'] as const;
+type TeachingPreview = { phase: typeof teachingPhases[number]; result: StepResult };
 export const themes: { key: Theme; name: string; hardware: string }[] = [
   { key: 'phosphor', name: 'Phosphor', hardware: 'IBM 5151' },
   { key: 'amber', name: 'Amber', hardware: 'Wyse 120' },
@@ -40,6 +42,9 @@ export function useMachineSession(restored?: SavedMachine | null, persistence?: 
   const nmaxRef = useRef(restored?.nmax ?? 1000);
   const [speed, updateSpeed] = useState(restored?.speed ?? 3);
   const [playing, setPlaying] = useState(false);
+  const [teaching, setTeaching] = useState(false);
+  const [preview, setPreview] = useState<TeachingPreview | null>(null);
+  const previewRef = useRef<TeachingPreview | null>(null);
   const [mode, updateMode] = useState<'RUN' | 'EDIT'>(restored?.mode ?? 'RUN');
   const [selected, setSelected] = useState<string | null>(initialRole);
   const [nameDraft, setNameDraft] = useState(initialRole);
@@ -66,6 +71,15 @@ export function useMachineSession(restored?: SavedMachine | null, persistence?: 
     if (timerRef.current !== null) clearInterval(timerRef.current);
     timerRef.current = null;
     setPlaying(false);
+    showPreview(null);
+  }
+  function showPreview(value: TeachingPreview | null) {
+    previewRef.current = value;
+    setPreview(value);
+  }
+  function toggleTeaching() {
+    pause();
+    setTeaching(value => !value);
   }
   useMountEffect(() => () => {
     if (timerRef.current !== null) clearInterval(timerRef.current);
@@ -74,18 +88,30 @@ export function useMachineSession(restored?: SavedMachine | null, persistence?: 
     sessionRef.current = next;
     setSession(next);
   }
-  function advance() {
+  function finishStep(result: StepResult) {
     const current = sessionRef.current;
-    if (current.runtime.status !== 'ready') { pause(); return; }
-    const result = step(machineRef.current, current.runtime, nmaxRef.current);
+    showPreview(null);
     const trace = result.trace ? [...current.trace, result.trace] : current.trace;
     commit({ runtime: result.runtime, trace });
     if (result.runtime.status !== 'ready') { pause(); persistence?.halted(machineRef.current,input,result.runtime,trace); }
+    if (teaching && result.trace) showPreview({ phase: 'STATE', result });
+  }
+  function advance() {
+    const current = sessionRef.current.runtime;
+    if (current.status !== 'ready') { pause(); return; }
+    const pending = previewRef.current?.phase === 'STATE' ? null : previewRef.current;
+    const result = pending?.result ?? step(machineRef.current, current, nmaxRef.current);
+    if (!teaching || pending?.phase === 'MOVE' || (pending && !result.trace)) {
+      finishStep(result);
+      return;
+    }
+    const phase = pending ? teachingPhases[teachingPhases.indexOf(pending.phase) + 1] : 'READ';
+    showPreview({ phase, result });
   }
   function play() {
     if (playing || sessionRef.current.runtime.status !== 'ready' || mode !== 'RUN' || !validNmax || inputErrors.length > 0) return;
     setError(null);
-    timerRef.current = setInterval(advance, Math.round(1000 / speed));
+    timerRef.current = setInterval(advance, teaching ? 850 : Math.round(1000 / speed));
     setPlaying(true);
   }
   function reset(inputValue = input, selectedMachine = machine) {
@@ -130,6 +156,7 @@ export function useMachineSession(restored?: SavedMachine | null, persistence?: 
     }
   }
   function changeInput(value: string) {
+    pause();
     setInput(value);
     const errors = validateInput(machineRef.current, value);
     if (errors.length) {
@@ -262,8 +289,8 @@ export function useMachineSession(restored?: SavedMachine | null, persistence?: 
   const inputErrors = validateInput(machine, input);
   const validNmax = /^\d+$/.test(nmax) && Number.isSafeInteger(Number(nmax)) && Number(nmax) >= 1 && Number(nmax) <= 1_000_000;
   const canExecute = mode === 'RUN' && runtime.status === 'ready' && inputErrors.length === 0 && validNmax;
-  const canChange = !playing && runtime.steps === 0;
+  const canChange = !playing && !preview && runtime.steps === 0;
   const currentTransitions = machine.transitions.filter(t => t.from === (selected ?? runtime.state));
   const visibleTrace = session.trace.slice(-16);
-  return { sessionVersion,theme,setTheme,machine,presetId,input,nmax,setNmax,nmaxRef,speed,setSpeed,playing,setPlaying,mode,setMode,selected,nameDraft,setNameDraft,ruleDraft,setRuleDraft,editingRule,setEditingRule,positions,setPositions,error,setError,editNotice,session,timerRef,fileRef,pause,advance,play,reset,loadMachine,changeInput,importFile,downloadJson,selectNode,edit,addState,deleteState,renameState,connectStates,saveRule,removeRule,runtime,inputErrors,validNmax,canExecute,canChange,currentTransitions,visibleTrace };
+  return { sessionVersion,theme,setTheme,machine,presetId,input,nmax,setNmax,nmaxRef,speed,setSpeed,playing,setPlaying,mode,setMode,selected,nameDraft,setNameDraft,ruleDraft,setRuleDraft,editingRule,setEditingRule,positions,setPositions,error,setError,editNotice,session,timerRef,fileRef,pause,advance,play,reset,loadMachine,changeInput,importFile,downloadJson,selectNode,edit,addState,deleteState,renameState,connectStates,saveRule,removeRule,runtime,inputErrors,validNmax,canExecute,canChange,currentTransitions,visibleTrace,teaching,preview,toggleTeaching };
 }
