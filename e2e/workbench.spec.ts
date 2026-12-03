@@ -238,6 +238,49 @@ test('Theory: browse the bilateral tape without moving the execution head', asyn
   await expect(page.locator('[data-cell-index="0"]')).toHaveClass(/is-head/);
 });
 
+test('tape writes under the head, then slides to the next position', async ({page}, info) => {
+  await page.addInitScript(() => localStorage.setItem('turin.display.v1', JSON.stringify({mode:'digital',intensity:65,theme:'phosphor'})));
+  await openWorkbench(page);
+  await page.getByRole('combobox',{name:'Preset'}).selectOption('busy-beaver-2');
+  const tape = page.getByRole('group',{name:'Tape cells'});
+  await expect(tape.locator('[data-cell-index="0"] strong')).toHaveText('_');
+  await tape.evaluate(element => {
+    const samples: {phase:string|null;symbol:string|null;head:string|null;x:number}[] = [];
+    Object.assign(window,{tapeMotionSamples:samples});
+    new MutationObserver(() => samples.push({
+      phase:element.getAttribute('data-motion'),
+      symbol:element.querySelector('[data-cell-index="0"] strong')?.textContent ?? null,
+      head:element.querySelector('.live-cell.is-head')?.getAttribute('data-cell-index') ?? null,
+      x:element.querySelector('[data-cell-index="1"]')?.getBoundingClientRect().x ?? 0,
+    })).observe(element,{attributes:true,attributeFilter:['data-motion']});
+  });
+  await page.getByRole('button',{name:'Step',exact:true}).click();
+  await expect(tape).toHaveAttribute('data-motion','moving');
+  const inFlight = await tape.evaluate(async element => {
+    const cell = element.querySelector('[data-cell-index="1"]')!;
+    const start = cell.getBoundingClientRect().x;
+    await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+    return {start, next:cell.getBoundingClientRect().x, duration:getComputedStyle(element.querySelector('.live-tape-track')!).transitionDuration};
+  });
+  expect(inFlight.duration).toBe('0.26s');
+  expect(inFlight.next).toBeLessThan(inFlight.start);
+  await page.screenshot({path:info.outputPath('tape-displacing.png')});
+  await expect(tape).not.toHaveAttribute('data-motion', /write|prepare|moving|settle/);
+  await expect(tape.locator('[data-cell-index="0"] strong')).toHaveText('1');
+  await expect(tape.locator('[data-cell-index="1"]')).toHaveClass(/is-head/);
+  await expect(page.getByRole('button',{name:'Execution trace / 1 events'})).toBeVisible();
+  const samples = await page.evaluate(() =>
+    (window as Window & {tapeMotionSamples:{phase:string|null;symbol:string|null;head:string|null;x:number}[]}).tapeMotionSamples);
+  const written = samples.find(sample => sample.phase === 'write');
+  const moving = samples.find(sample => sample.phase === 'moving');
+  const settled = samples.find(sample => sample.phase === 'settle');
+  expect(written).toMatchObject({symbol:'1',head:'0'});
+  expect(moving).toMatchObject({symbol:'1',head:'0'});
+  expect(settled).toMatchObject({symbol:'1',head:'1'});
+  expect(moving!.x).toBeGreaterThan(settled!.x);
+  await page.screenshot({path:info.outputPath('tape-written.png')});
+});
+
 test('Theory: real-time complete trace, playback and all three presets', async ({page},info) => {
   await page.addInitScript(() => localStorage.setItem('turin.display.v1', JSON.stringify({mode:'digital',intensity:65,theme:'phosphor'})));
   await openWorkbench(page);
