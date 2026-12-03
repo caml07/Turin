@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import type { MouseEvent, PointerEvent } from 'react';
+import type { CSSProperties, MouseEvent, PointerEvent } from 'react';
 import type { Machine, TraceEntry } from '@turin/core';
 
 export type NodePosition = { x: number; y: number };
@@ -127,11 +127,12 @@ export function StateGraph({
       x1={centers.get(preview.from)!.x} y1={centers.get(preview.from)!.y}
       x2={preview.point.x} y2={preview.point.y} stroke="currentColor"
       strokeDasharray="4 4" strokeWidth="2"/>}
-    {machine.states.map(name => {
+    {machine.states.map((name, index) => {
       const p = centers.get(name)!;
       const active = name === state;
       const special = name === machine.acceptState || name === machine.rejectState;
       return <g key={name}
+        style={{'--reveal-index': index} as CSSProperties}
         className={'diagram-node ' + (active ? 'is-active ' : '') + (selected === name ? 'is-selected' : '')}
         tabIndex={0} role="button" aria-label={'Inspect state ' + name}
         onClick={() => onSelect(name)}
@@ -177,7 +178,7 @@ function DetailedEdges({ machine, centers, radius, applied }: { machine: Machine
     groups.set(key, [...(groups.get(key) ?? []), transition]);
   }
   return <>
-    {Array.from(groups.values(), rules => {
+    {Array.from(groups.values(), (rules, index) => {
       const { from, to } = rules[0];
       const a = centers.get(from)!;
       const b = centers.get(to)!;
@@ -195,7 +196,7 @@ function DetailedEdges({ machine, centers, radius, applied }: { machine: Machine
         : `M ${a.x+ux*(radius+2)} ${a.y+uy*(radius+2)} Q ${mid.x} ${mid.y} ${b.x-ux*(radius+4)} ${b.y-uy*(radius+4)}`;
       const labelX = self ? a.x : (a.x+b.x)/2-uy*bend/2;
       const labelY = self ? a.y+side*(radius*2.18+4) : (a.y+b.y)/2+ux*bend/2-8;
-      return <g key={JSON.stringify([from,to])} className={active ? 'graph-edge applied-edge' : 'graph-edge'}>
+      return <g key={JSON.stringify([from,to])} style={{'--reveal-index': index} as CSSProperties} className={active ? 'graph-edge applied-edge' : 'graph-edge'}>
         <path d={path} fill="none" stroke="currentColor" strokeWidth={active ? 2 : 1.2} markerEnd="url(#arrowhead)"/>
         <text x={labelX} y={labelY} textAnchor="middle" fontSize={machine.states.length>8?6.5:9.5} fill="currentColor" stroke="var(--bg)" strokeWidth="2.5" paintOrder="stroke" aria-hidden="true">
           {rules.slice(0,3).map((t,i) => <tspan key={t.read} x={labelX} dy={i ? 11 : 0} className={applied?.from===t.from&&applied.read===t.read&&applied.to===t.to?'applied-rule':''}>{t.read}→{t.write},{t.move}</tspan>)}

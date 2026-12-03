@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { CSSProperties } from 'react';
 import { tapeCells, type Runtime } from '@turin/core';
 
 /** A bounded visual window over the unbounded sparse tape. Browsing never changes the head. */
@@ -23,7 +24,7 @@ export function TapeWindow({ runtime, blank }: { runtime: Runtime; blank: string
         if (delta) move(delta < 0 ? -1 : 1);
       }
     }}>
-      <div className="live-tape-track" style={{transform:'translateX(-50%)'}}>{tapeCells(runtime,blank,16,center).map(c => <div className={`live-cell ${c.active ? 'is-head' : ''}`} key={c.index} data-cell-index={c.index} aria-label={`Cell ${c.index}: ${c.symbol}${c.active ? ', head' : ''}`}>
+      <div className="live-tape-track" style={{transform:'translateX(-50%)'}}>{tapeCells(runtime,blank,16,center).map((c, index) => <div className={`live-cell ${c.active ? 'is-head' : ''}`} style={{'--tape-distance': Math.abs(index - 16)} as CSSProperties} key={c.index} data-cell-index={c.index} aria-label={`Cell ${c.index}: ${c.symbol}${c.active ? ', head' : ''}`}>
         {c.active && <span className="cell-head-marker" aria-hidden="true">HEAD ▼</span>}
         <small>{c.index}</small><strong>{c.symbol}</strong>
       </div>)}</div>

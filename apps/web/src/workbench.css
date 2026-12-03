@@ -1143,3 +1143,61 @@
   .workbench-root .boot-signal span,
   .workbench-root .boot-signal.shifting { transition:none; animation:none; }
 }
+
+/* Instrument refresh: panels wipe in, then the signal shutter retracts. */
+.workbench-root .panel-reveal {
+  position:relative;
+  overflow:hidden;
+}
+.workbench-root:not([data-booting]) .panel-reveal {
+  animation:panel-directional-wipe 320ms cubic-bezier(.16,1,.3,1) both;
+}
+.workbench-root:not([data-booting]) .panel-reveal::after {
+  position:absolute;
+  z-index:8;
+  inset:0;
+  background:var(--ink);
+  content:"";
+  pointer-events:none;
+  transform-origin:left center;
+  animation:panel-signal-shutter 280ms cubic-bezier(.65,0,.35,1) 36ms both;
+}
+@keyframes panel-directional-wipe {
+  from { opacity:.35; clip-path:inset(0 100% 0 0); transform:translateX(-8px); }
+  to { opacity:1; clip-path:inset(0 0 0 0); transform:translateX(0); }
+}
+@keyframes panel-signal-shutter {
+  from { opacity:.9; transform:scaleX(1); }
+  to { opacity:0; transform:scaleX(0); }
+}
+
+/* Graph assembly is staggered by the order in the machine definition. */
+.workbench-root:not([data-booting]) .machine-diagram .graph-edge,
+.workbench-root:not([data-booting]) .machine-diagram .initial-arrow {
+  animation:graph-edge-assembly 220ms ease-out calc(var(--reveal-index, 0) * 42ms + 120ms) both;
+}
+.workbench-root:not([data-booting]) .machine-diagram .diagram-node {
+  transform-box:fill-box;
+  transform-origin:center;
+  animation:graph-node-assembly 260ms cubic-bezier(.16,1,.3,1) calc(var(--reveal-index, 0) * 58ms + 80ms) both;
+}
+@keyframes graph-edge-assembly {
+  from { opacity:0; }
+  to { opacity:1; }
+}
+@keyframes graph-node-assembly {
+  from { opacity:0; transform:scale(.76) translateY(8px); }
+  to { opacity:1; transform:scale(1) translateY(0); }
+}
+
+/* Tape cells rise outward from the center of the execution deck. */
+.workbench-root:not([data-booting]) .live-cell {
+  animation:tape-cell-assembly 260ms cubic-bezier(.16,1,.3,1) calc(var(--tape-distance, 0) * 24ms + 80ms) both;
+}
+@keyframes tape-cell-assembly {
+  from { opacity:0; transform:translateY(10px); }
+  to { opacity:1; transform:translateY(0); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .workbench-root:not([data-booting]) .panel-reveal::after { content:none; }
+}
