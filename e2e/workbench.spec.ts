@@ -1,8 +1,13 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 
-test('Figma workbench shares input, transitions, trace and execution', async ({page}, info) => {
+async function openWorkbench(page: Page) {
   await page.goto('/workbench.html');
+  await page.getByRole('button', { name: 'Skip startup / Esc' }).click({ timeout: 1_000 }).catch(() => undefined);
+}
+
+test('Figma workbench shares input, transitions, trace and execution', async ({page}, info) => {
+  await openWorkbench(page);
   await expect(page.getByRole('heading',{name:'Binary increment',exact:true})).toBeVisible();
   await page.getByRole('button',{name:'Step',exact:true}).click();
   await expect(page.getByRole('button',{name:'Execution trace / 1 events'})).toBeVisible();
@@ -31,7 +36,7 @@ test('Figma workbench shares input, transitions, trace and execution', async ({p
 });
 
 test('Figma workbench loads an empty machine and edits real transitions', async ({page},info)=>{
-  await page.goto('/workbench.html');
+  await openWorkbench(page);
   await page.getByRole('button',{name:'New machine',exact:true}).click();
   await expect(page.getByText('[ 3 NODES / 0 RULES ]')).toBeVisible();
   await page.getByRole('combobox',{name:'Transition read'}).selectOption('_');
@@ -47,7 +52,7 @@ test('Figma workbench loads an empty machine and edits real transitions', async 
 
 test('compact desktop workbench fits viewport and persists CRT intensity', async ({page},info) => {
   await page.setViewportSize({width:1440,height:680});
-  await page.goto('/workbench.html');
+  await openWorkbench(page);
   await expect(page.getByRole('button',{name:'Step',exact:true})).toBeVisible();
   async function fitsViewport() {
     const bounds = await page.evaluate(()=>({height:innerHeight,width:innerWidth,docHeight:document.documentElement.scrollHeight,docWidth:document.documentElement.scrollWidth,deck:document.querySelector('.execution-deck')!.getBoundingClientRect().bottom,graph:document.querySelector('.graph-viewport')?.getBoundingClientRect().height}));
@@ -93,7 +98,7 @@ test('compact desktop workbench fits viewport and persists CRT intensity', async
 test('Advanced CRT edits native coefficients independently and persists them', async ({page}, info) => {
   await page.setViewportSize({width:1440,height:680});
   await page.emulateMedia({reducedMotion:'reduce'});
-  await page.goto('/workbench.html');
+  await openWorkbench(page);
   await page.getByRole('button',{name:'Step',exact:true}).click();
   await page.getByRole('button',{name:'Open configuration'}).click();
   const master = page.getByRole('slider',{name:'CRT intensity'});
@@ -140,7 +145,7 @@ test('Advanced CRT edits native coefficients independently and persists them', a
 
 test('Theory: browse the bilateral tape without moving the execution head', async ({page}) => {
   await page.addInitScript(() => localStorage.setItem('turin.display.v1', JSON.stringify({mode:'digital',intensity:65,theme:'phosphor'})));
-  await page.goto('/workbench.html');
+  await openWorkbench(page);
   await page.getByRole('button',{name:'Browse tape left'}).click();
   await expect(page.locator('.tape-location')).toHaveText('VIEW @ -5');
   await expect(page.locator('[data-cell-index="-5"]')).toContainText('_');
@@ -160,7 +165,7 @@ test('Theory: browse the bilateral tape without moving the execution head', asyn
 
 test('Theory: real-time complete trace, playback and all three presets', async ({page},info) => {
   await page.addInitScript(() => localStorage.setItem('turin.display.v1', JSON.stringify({mode:'digital',intensity:65,theme:'phosphor'})));
-  await page.goto('/workbench.html');
+  await openWorkbench(page);
   const preset = page.getByRole('combobox',{name:'Preset'});
   const step = page.getByRole('button',{name:'Step',exact:true});
   for(let i=0;i<8;i++) await step.click();
@@ -192,7 +197,7 @@ test('Theory: real-time complete trace, playback and all three presets', async (
 
 test('Theory: JSON validation, undefined transitions and Nmax in the workbench', async ({page}) => {
   await page.addInitScript(() => localStorage.setItem('turin.display.v1', JSON.stringify({mode:'digital',intensity:65,theme:'phosphor'})));
-  await page.goto('/workbench.html');
+  await openWorkbench(page);
   const file = page.getByLabel('Machine JSON file');
   const load = (name:string,contents:string) => file.setInputFiles({name,mimeType:'application/json',buffer:Buffer.from(contents)});
   await load('bad.json','{');
@@ -222,7 +227,7 @@ test('Theory: JSON validation, undefined transitions and Nmax in the workbench',
 
 test('Theory: export a reusable machine definition even with invalid runtime input', async ({page}) => {
   await page.addInitScript(() => localStorage.setItem('turin.display.v1', JSON.stringify({mode:'digital',intensity:65,theme:'phosphor'})));
-  await page.goto('/workbench.html');
+  await openWorkbench(page);
   await page.getByRole('tab',{name:'03 / Machine input'}).click();
   const input = page.getByRole('textbox',{name:'Input string'});
   await input.fill('111');

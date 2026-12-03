@@ -1,4 +1,9 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+
+async function openWorkbench(page: Page) {
+  await page.goto('/workbench.html');
+  await page.getByRole('button', { name: 'Skip startup / Esc' }).click({ timeout: 1_000 }).catch(() => undefined);
+}
 
 test.beforeEach(async ({page})=>{
   await page.addInitScript(()=>localStorage.setItem('turin.display.v1',JSON.stringify({mode:'digital',intensity:65,theme:'phosphor'})));
@@ -6,7 +11,7 @@ test.beforeEach(async ({page})=>{
 const saved = (page:import('@playwright/test').Page) => expect(page.locator('.side-status [role=status]')).toHaveText('Saved locally');
 
 test('workspace saves edited copies and restores the selected machine, input and configuration', async ({page},info)=>{
-  await page.goto('/workbench.html');
+  await openWorkbench(page);
   await page.getByRole('button',{name:/Edit machine/}).click();
   await page.getByRole('button',{name:'Add state',exact:true}).click();
   await expect(page.getByText('[ 5 NODES / 6 RULES ]')).toBeVisible();
@@ -39,7 +44,7 @@ test('workspace saves edited copies and restores the selected machine, input and
 });
 
 test('history persists halted runs and their real traces across reloads', async ({page},info)=>{
-  await page.goto('/workbench.html');
+  await openWorkbench(page);
   await page.getByRole('combobox',{name:'Preset'}).selectOption('busy-beaver-2');
   for(let i=0;i<6;i++) await page.getByRole('button',{name:'Step',exact:true}).click();
   await expect(page.locator('.log-final')).toContainText('ACCEPTED / OUTPUT 1111');
@@ -57,7 +62,7 @@ test('history persists halted runs and their real traces across reloads', async 
 
 test('blocked IndexedDB does not block simulation and explicitly warns about unsaved data',async({page})=>{
   await page.addInitScript(()=>{Object.defineProperty(window,'indexedDB',{get(){throw new Error('Storage disabled');}});});
-  await page.goto('/workbench.html');
+  await openWorkbench(page);
   await expect(page.getByText('Local storage is unavailable.',{exact:false})).toBeVisible();
   await page.getByRole('button',{name:'Step',exact:true}).click();
   await expect(page.getByRole('button',{name:'Execution trace / 1 events'})).toBeVisible();

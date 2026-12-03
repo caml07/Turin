@@ -978,3 +978,158 @@
 .workbench-root .teaching-panel li { color:var(--muted); border:1px solid var(--line); padding:2px 6px; font-size:11px; }
 .workbench-root .teaching-panel li[aria-current="step"] { background:var(--ink); color:var(--bg); font-weight:700; }
 .workbench-root .teaching-panel p { margin:4px 0 0; font-size:11px; color:var(--ink); }
+.workbench-root .boot-sequence {
+  position:fixed;
+  z-index:1000;
+  inset:0;
+  display:grid;
+  grid-template-rows:auto minmax(0,1fr) auto;
+  gap:32px;
+  width:100%;
+  min-height:100dvh;
+  padding:clamp(24px,6vw,80px);
+  overflow-y:auto;
+  background:var(--bg);
+  color:var(--ink);
+}
+.workbench-root .boot-header,
+.workbench-root .boot-footer {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:24px;
+  flex-wrap:wrap;
+}
+.workbench-root .boot-micro {
+  color:var(--muted);
+  font:11px/1.5 "Kode Mono Variable",monospace;
+  letter-spacing:.12em;
+}
+.workbench-root .boot-core {
+  align-self:center;
+  justify-self:center;
+  display:grid;
+  grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);
+  align-items:center;
+  gap:64px;
+  width:min(100%,1200px);
+  padding:24px 0;
+}
+.workbench-root .boot-machine { display:grid; min-width:0; gap:40px; }
+.workbench-root .boot-title {
+  color:var(--lime);
+  font:700 clamp(64px,10vw,144px)/1 "Kode Mono Variable",monospace;
+  letter-spacing:-.08em;
+}
+.workbench-root .boot-title span { color:var(--muted); }
+.workbench-root .boot-tape {
+  position:relative;
+  overflow:hidden;
+  padding:16px 0;
+  border-block:1px solid var(--line);
+}
+.workbench-root .boot-signal {
+  display:grid;
+  grid-template-columns:repeat(13,minmax(0,1fr));
+  gap:4px;
+}
+.workbench-root .boot-signal span {
+  display:grid;
+  place-items:center;
+  aspect-ratio:1;
+  min-width:0;
+  background:color-mix(in srgb,var(--ink) 5%,var(--bg));
+  color:var(--muted);
+  font:clamp(12px,2vw,24px) "Kode Mono Variable",monospace;
+  transition:background 180ms ease,color 180ms ease,transform 180ms ease;
+}
+.workbench-root .boot-signal span.written { color:var(--lime); }
+.workbench-root .boot-signal span.active {
+  background:var(--lime);
+  color:var(--bg);
+  transform:scaleY(.7);
+}
+.workbench-root .boot-signal.shifting {
+  animation:boot-tape-shift 420ms cubic-bezier(.65,0,.35,1) both;
+}
+@keyframes boot-tape-shift {
+  to { transform:translateX(-8.3333%); }
+}
+.workbench-root .boot-head {
+  position:absolute;
+  inset-block:8px;
+  left:50%;
+  width:calc((100% - 48px)/13);
+  border-block:3px solid var(--lime);
+  transform:translateX(-50%);
+  pointer-events:none;
+}
+.workbench-root .boot-terminal {
+  display:grid;
+  align-content:start;
+  min-width:0;
+  gap:24px;
+  padding-left:32px;
+  border-left:1px solid var(--line);
+}
+.workbench-root .boot-terminal h2 {
+  color:var(--muted);
+  font:12px/1.6 "Kode Mono Variable",monospace;
+  letter-spacing:.12em;
+}
+.workbench-root .boot-description {
+  color:var(--muted);
+  font:16px/1.6 "Kode Mono Variable",monospace;
+}
+.workbench-root .boot-logs {
+  display:grid;
+  align-content:start;
+  gap:24px;
+  min-height:320px;
+  margin:0;
+  padding:0;
+  list-style:none;
+}
+.workbench-root .boot-log {
+  display:grid;
+  grid-template-columns:56px minmax(0,1fr);
+  gap:8px;
+  color:var(--ink);
+  font:16px/1.5 "Kode Mono Variable",monospace;
+}
+.workbench-root .boot-log-status { color:var(--muted); }
+.workbench-root .boot-log strong { display:block; font:inherit; }
+.workbench-root .boot-log p {
+  margin:8px 0 0;
+  color:var(--muted);
+  font:14px/1.6 "Kode Mono Variable",monospace;
+  overflow-wrap:anywhere;
+}
+.workbench-root .boot-log.ready .boot-log-status,
+.workbench-root .boot-log.ready strong { color:var(--lime); }
+.workbench-root .boot-footer p {
+  max-width:60ch;
+  margin:0;
+  color:var(--muted);
+  font:12px/1.6 "Kode Mono Variable",monospace;
+}
+.workbench-root .boot-footer button {
+  min-height:44px;
+  color:var(--ink);
+  font:12px "Kode Mono Variable",monospace;
+}
+@media(max-width:767px) {
+  .workbench-root .boot-sequence { gap:16px; }
+  .workbench-root .boot-core { grid-template-columns:minmax(0,1fr); gap:32px; }
+  .workbench-root .boot-machine { gap:24px; }
+  .workbench-root .boot-terminal {
+    padding:24px 0 0;
+    border-top:1px solid var(--line);
+    border-left:0;
+  }
+  .workbench-root .boot-logs { min-height:304px; gap:16px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .workbench-root .boot-signal span,
+  .workbench-root .boot-signal.shifting { transition:none; animation:none; }
+}

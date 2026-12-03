@@ -12,6 +12,7 @@ import { loadLocal, type SavedMachine } from './workspaceStorage';
 import { useWorkspace } from './useWorkspace';
 import { WorkspaceLibrary, WorkspaceHistory } from './WorkspaceLibrary';
 import { crtOptions, readDisplayPreferences, saveDisplayPreferences, type DisplayPreferences } from './displayPreferences';
+import { BootSequence } from './BootSequence';
 
 type View = 'machine' | 'library' | 'history' | 'settings';
 type Tab = 'graph' | 'table' | 'input' | 'trace';
@@ -43,6 +44,7 @@ function WorkspaceScreen({data,available}: {data:LoadedWorkspace;available:boole
   const [view, setView] = useState<View>('machine');
   const [tab, setTab] = useState<Tab>('graph');
   const [collapsed, setCollapsed] = useState(false);
+  const [booting, setBooting] = useState(true);
   const [preferences, setPreferences] = useState(readDisplayPreferences);
   const display = preferences.mode;
   const surface = useRef<HTMLDivElement>(null);
@@ -83,6 +85,7 @@ function WorkspaceScreen({data,available}: {data:LoadedWorkspace;available:boole
   } : null;
   const filename = s.presetId === 'custom' ? `${machine.name}.json` : `${s.presetId}.json`;
   return <div className="app workbench-root" data-theme={preferences.theme} ref={surface} data-display={display} data-crt-intensity={preferences.intensity}>
+    {booting && <BootSequence machine={machine} input={input} head={runtime.head} onComplete={() => setBooting(false)} />}
     <main className="app-shell">
       <aside className={`sidebar ${collapsed ? 'sidebar-collapsed' : ''}`}>
         <button className="collapse-button" aria-label={collapsed ? 'Open menu' : 'Collapse menu'} aria-expanded={!collapsed} onClick={() => setCollapsed(v => !v)}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M9 4v16"/><path className="collapse-arrow" d={collapsed ? 'm13 9 3 3-3 3' : 'm16 9-3 3 3 3'}/></svg></button>

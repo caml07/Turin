@@ -1,7 +1,12 @@
-﻿import { expect, test } from '@playwright/test';
+﻿import { expect, test, type Page } from '@playwright/test';
+
+async function openWorkbench(page: Page) {
+  await page.goto('/workbench.html');
+  await page.getByRole('button', { name: 'Skip startup / Esc' }).click({ timeout: 1_000 }).catch(() => undefined);
+}
 
 test('Teaching Mode projects each phase and records one formal transition', async ({ page }, info) => {
-  await page.goto('/workbench.html');
+  await openWorkbench(page);
   const step = page.getByRole('button', { name: 'Step', exact: true });
   for (let i = 0; i < 5; i++) await step.click();
 
@@ -47,7 +52,7 @@ test('Teaching Mode projects each phase and records one formal transition', asyn
 });
 
 test('Teaching Mode auto-play respects Nmax and reset clears the pending phase', async ({ page }) => {
-  await page.goto('/workbench.html');
+  await openWorkbench(page);
   await page.getByRole('spinbutton', { name: 'Maximum steps' }).fill('1');
   await page.getByRole('button', { name: 'Teaching Mode' }).click();
   const phase = page.getByRole('region', { name: 'Transition phases' }).locator('[aria-current="step"]');
