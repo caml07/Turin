@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { createInterface } from 'node:readline';
 import { createRuntime, parseMachine, step } from '@turin/core';
 import { formatSummary, formatTape, formatTrace } from './format';
+import { tui } from './tui';
 
 const HELP = [
   'TURIN / TURING MACHINE SIMULATOR',
@@ -10,6 +11,7 @@ const HELP = [
   'Usage:',
   '  turin --machine presets/binary-increment.json --input 1011 [--mode run|step] [--nmax 1000]',
   '  turin --help',
+  '  turin --tui (interactive terminal workbench)',
   '',
   'Defaults: --machine presets/binary-increment.json, --mode run, --nmax 1000.',
   'Step mode waits for Enter before each transition (q to stop); run prints every transition and tape without waiting.'
@@ -23,6 +25,10 @@ function option(args: string[], name: string): string | undefined {
 }
 
 export async function main(args = process.argv.slice(2)): Promise<void> {
+  if (args.includes('--tui')) {
+    await tui();
+    return;
+  }
   if (args.includes('--help') || args.includes('-h')) {
     console.log(HELP);
     return;

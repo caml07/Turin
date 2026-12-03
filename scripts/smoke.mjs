@@ -72,6 +72,12 @@ scenario('step limit', ['--machine', binary, '--input', '1011', '--nmax', '2'], 
 scenario('invalid input', ['--machine', binary, '--input', '2'], 1, [
   /not in input alphabet/i
 ]);
+scenario('terminal workbench', ['--tui'], 0, [
+  /TERMINAL WORKBENCH/, /STEP 001/, /OUTPUT: 1100/,
+  /OUTPUT: 1111\n/, /OUTPUT: 111111111111\n/,
+  /STATUS: STEP-LIMIT/, /not in input alphabet/, /STATUS: UNDEFINED/,
+  /STATUS: REJECTED/, /SESSION CLOSED/
+], 's\nr\nx\n2\nr\n3\ni 111#1111\nr\ni 1#1#1\nr\n1\nn 2\nr\ni 2\nl presets/empty.json\nr\nq\n');
 
 const outdir = join(root, '.verification', 'evidence');
 mkdirSync(outdir, { recursive: true });

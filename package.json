@@ -16,6 +16,7 @@
     "build:cli": "esbuild apps/cli/src/index.ts --bundle --platform=node --format=esm --target=node20 --outfile=apps/cli/dist/cli.mjs",
     "build": "pnpm typecheck && pnpm build:web && pnpm build:cli",
     "cli": "tsx apps/cli/src/index.ts",
+    "tui": "tsx apps/cli/src/index.ts --tui",
     "smoke": "node scripts/smoke.mjs"
   },
   "devDependencies": {

@@ -105,6 +105,20 @@ node apps/cli/dist/cli.mjs --machine presets/empty.json --input '' --mode run
 
 El archivo `presets.json` agrupa las tres maquinas requeridas; la web lo usa directamente y los archivos individuales siguen disponibles para la CLI. Las pruebas verifican que sean equivalentes. En `--mode step`, Enter ejecuta una transicion y `q` o EOF detienen la sesion sin clasificarla como rechazo. Ambos modos imprimen cinta ASCII, cabezal, estado, contador y regla aplicada en cada transicion.
 
+### TUI interactiva
+
+Ejecutar `pnpm tui` desde la raiz, o `node apps/cli/dist/cli.mjs --tui`
+despues de compilar con `pnpm build:cli`. El archivo compilado incluye
+los tres presets y el mismo motor que la web; solo necesita Node.js
+para ejecutarse en Windows o Linux, sin pnpm ni navegador.
+
+Escribir los comandos y pulsar Enter: `s` (paso), `r` (ejecutar),
+`p` (play/pause), `x` (reset), `1`/`2`/`3` (presets),
+`i 111#1111` (entrada), `n 1000` (limite de 1 a 10000),
+`l ruta.json` (importar), `t` (transiciones) y `q` (salir).
+La pantalla muestra la cinta, el cabezal y las ocho transiciones mas recientes.
+La edicion de maquinas se realiza en la web o en el archivo JSON.
+
 En el workbench, activa **Teaching Mode** en RUN y usa **Next phase** o **Run phases** para recorrer READ → ROUTE → WRITE → MOVE → STATE. La cinta y el cabezal muestran los cambios a medida que avanzan las fases. El contador y la traza registran la transicion al llegar a STATE. Pausar o cancelar las fases devuelve la vista a la ultima transicion completada.
 
 La alfa incluye **Binary increment**, **Busy Beaver (2 states)** y
