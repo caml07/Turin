@@ -1,0 +1,457 @@
+[
+  {
+    "id": "binary-increment",
+    "name": "Binary increment",
+    "description": "Increment a binary number by one. Empty input represents zero.",
+    "input": "1011",
+    "states": [
+      "scan",
+      "carry",
+      "accept",
+      "reject"
+    ],
+    "inputAlphabet": [
+      "0",
+      "1"
+    ],
+    "tapeAlphabet": [
+      "0",
+      "1",
+      "_"
+    ],
+    "blank": "_",
+    "initialState": "scan",
+    "acceptState": "accept",
+    "rejectState": "reject",
+    "transitions": [
+      {
+        "from": "scan",
+        "read": "0",
+        "to": "scan",
+        "write": "0",
+        "move": "R"
+      },
+      {
+        "from": "scan",
+        "read": "1",
+        "to": "scan",
+        "write": "1",
+        "move": "R"
+      },
+      {
+        "from": "scan",
+        "read": "_",
+        "to": "carry",
+        "write": "_",
+        "move": "L"
+      },
+      {
+        "from": "carry",
+        "read": "1",
+        "to": "carry",
+        "write": "0",
+        "move": "L"
+      },
+      {
+        "from": "carry",
+        "read": "0",
+        "to": "accept",
+        "write": "1",
+        "move": "S"
+      },
+      {
+        "from": "carry",
+        "read": "_",
+        "to": "accept",
+        "write": "1",
+        "move": "S"
+      }
+    ]
+  },
+  {
+    "id": "busy-beaver-2",
+    "name": "Busy Beaver (2 states)",
+    "description": "The classic two-state, two-symbol machine: halts after 6 steps with four 1s.",
+    "input": "",
+    "states": [
+      "A",
+      "B",
+      "accept",
+      "reject"
+    ],
+    "inputAlphabet": [
+      "0",
+      "1"
+    ],
+    "tapeAlphabet": [
+      "0",
+      "1",
+      "_"
+    ],
+    "blank": "_",
+    "initialState": "A",
+    "acceptState": "accept",
+    "rejectState": "reject",
+    "transitions": [
+      {
+        "from": "A",
+        "read": "_",
+        "to": "B",
+        "write": "1",
+        "move": "R"
+      },
+      {
+        "from": "A",
+        "read": "1",
+        "to": "B",
+        "write": "1",
+        "move": "L"
+      },
+      {
+        "from": "B",
+        "read": "_",
+        "to": "A",
+        "write": "1",
+        "move": "L"
+      },
+      {
+        "from": "B",
+        "read": "1",
+        "to": "accept",
+        "write": "1",
+        "move": "R"
+      }
+    ]
+  },
+  {
+    "id": "unary-multiplication",
+    "name": "Unary multiplication",
+    "description": "Multiply nonnegative integers in unary: 1^a#1^b -> 1^(a*b). Zero is an empty group. The machine scans, marks, copies, restores, and erases using only 7-tuple transitions.",
+    "input": "11#111",
+    "states": [
+      "findSeparator",
+      "verifySecond",
+      "rewind",
+      "findFirst",
+      "seekHash",
+      "findSecond",
+      "seekPipe",
+      "seekOutputEnd",
+      "returnPipe",
+      "returnHash",
+      "restoreSecond",
+      "rewindFirst",
+      "wipeLeft",
+      "findMarker",
+      "wipeSecond",
+      "accept",
+      "reject"
+    ],
+    "inputAlphabet": [
+      "1",
+      "#"
+    ],
+    "tapeAlphabet": [
+      "1",
+      "#",
+      "_",
+      "X",
+      "Y",
+      "|",
+      "!"
+    ],
+    "blank": "_",
+    "initialState": "findSeparator",
+    "acceptState": "accept",
+    "rejectState": "reject",
+    "transitions": [
+      {
+        "from": "findSeparator",
+        "read": "1",
+        "to": "findSeparator",
+        "write": "1",
+        "move": "R"
+      },
+      {
+        "from": "findSeparator",
+        "read": "#",
+        "to": "verifySecond",
+        "write": "#",
+        "move": "R"
+      },
+      {
+        "from": "findSeparator",
+        "read": "_",
+        "to": "reject",
+        "write": "_",
+        "move": "S"
+      },
+      {
+        "from": "verifySecond",
+        "read": "1",
+        "to": "verifySecond",
+        "write": "1",
+        "move": "R"
+      },
+      {
+        "from": "verifySecond",
+        "read": "#",
+        "to": "reject",
+        "write": "#",
+        "move": "S"
+      },
+      {
+        "from": "verifySecond",
+        "read": "_",
+        "to": "rewind",
+        "write": "|",
+        "move": "L"
+      },
+      {
+        "from": "rewind",
+        "read": "1",
+        "to": "rewind",
+        "write": "1",
+        "move": "L"
+      },
+      {
+        "from": "rewind",
+        "read": "#",
+        "to": "rewind",
+        "write": "#",
+        "move": "L"
+      },
+      {
+        "from": "rewind",
+        "read": "_",
+        "to": "findFirst",
+        "write": "_",
+        "move": "R"
+      },
+      {
+        "from": "findFirst",
+        "read": "X",
+        "to": "findFirst",
+        "write": "X",
+        "move": "R"
+      },
+      {
+        "from": "findFirst",
+        "read": "1",
+        "to": "seekHash",
+        "write": "X",
+        "move": "R"
+      },
+      {
+        "from": "findFirst",
+        "read": "#",
+        "to": "wipeLeft",
+        "write": "!",
+        "move": "L"
+      },
+      {
+        "from": "seekHash",
+        "read": "1",
+        "to": "seekHash",
+        "write": "1",
+        "move": "R"
+      },
+      {
+        "from": "seekHash",
+        "read": "X",
+        "to": "seekHash",
+        "write": "X",
+        "move": "R"
+      },
+      {
+        "from": "seekHash",
+        "read": "#",
+        "to": "findSecond",
+        "write": "#",
+        "move": "R"
+      },
+      {
+        "from": "findSecond",
+        "read": "Y",
+        "to": "findSecond",
+        "write": "Y",
+        "move": "R"
+      },
+      {
+        "from": "findSecond",
+        "read": "1",
+        "to": "seekPipe",
+        "write": "Y",
+        "move": "R"
+      },
+      {
+        "from": "findSecond",
+        "read": "|",
+        "to": "restoreSecond",
+        "write": "|",
+        "move": "L"
+      },
+      {
+        "from": "seekPipe",
+        "read": "1",
+        "to": "seekPipe",
+        "write": "1",
+        "move": "R"
+      },
+      {
+        "from": "seekPipe",
+        "read": "Y",
+        "to": "seekPipe",
+        "write": "Y",
+        "move": "R"
+      },
+      {
+        "from": "seekPipe",
+        "read": "|",
+        "to": "seekOutputEnd",
+        "write": "|",
+        "move": "R"
+      },
+      {
+        "from": "seekOutputEnd",
+        "read": "1",
+        "to": "seekOutputEnd",
+        "write": "1",
+        "move": "R"
+      },
+      {
+        "from": "seekOutputEnd",
+        "read": "_",
+        "to": "returnPipe",
+        "write": "1",
+        "move": "L"
+      },
+      {
+        "from": "returnPipe",
+        "read": "1",
+        "to": "returnPipe",
+        "write": "1",
+        "move": "L"
+      },
+      {
+        "from": "returnPipe",
+        "read": "|",
+        "to": "returnHash",
+        "write": "|",
+        "move": "L"
+      },
+      {
+        "from": "returnHash",
+        "read": "1",
+        "to": "returnHash",
+        "write": "1",
+        "move": "L"
+      },
+      {
+        "from": "returnHash",
+        "read": "Y",
+        "to": "returnHash",
+        "write": "Y",
+        "move": "L"
+      },
+      {
+        "from": "returnHash",
+        "read": "#",
+        "to": "findSecond",
+        "write": "#",
+        "move": "R"
+      },
+      {
+        "from": "restoreSecond",
+        "read": "1",
+        "to": "restoreSecond",
+        "write": "1",
+        "move": "L"
+      },
+      {
+        "from": "restoreSecond",
+        "read": "Y",
+        "to": "restoreSecond",
+        "write": "1",
+        "move": "L"
+      },
+      {
+        "from": "restoreSecond",
+        "read": "#",
+        "to": "rewindFirst",
+        "write": "#",
+        "move": "L"
+      },
+      {
+        "from": "rewindFirst",
+        "read": "X",
+        "to": "rewindFirst",
+        "write": "X",
+        "move": "L"
+      },
+      {
+        "from": "rewindFirst",
+        "read": "1",
+        "to": "rewindFirst",
+        "write": "1",
+        "move": "L"
+      },
+      {
+        "from": "rewindFirst",
+        "read": "_",
+        "to": "findFirst",
+        "write": "_",
+        "move": "R"
+      },
+      {
+        "from": "wipeLeft",
+        "read": "X",
+        "to": "wipeLeft",
+        "write": "_",
+        "move": "L"
+      },
+      {
+        "from": "wipeLeft",
+        "read": "1",
+        "to": "wipeLeft",
+        "write": "_",
+        "move": "L"
+      },
+      {
+        "from": "wipeLeft",
+        "read": "_",
+        "to": "findMarker",
+        "write": "_",
+        "move": "R"
+      },
+      {
+        "from": "findMarker",
+        "read": "_",
+        "to": "findMarker",
+        "write": "_",
+        "move": "R"
+      },
+      {
+        "from": "findMarker",
+        "read": "!",
+        "to": "wipeSecond",
+        "write": "_",
+        "move": "R"
+      },
+      {
+        "from": "wipeSecond",
+        "read": "1",
+        "to": "wipeSecond",
+        "write": "_",
+        "move": "R"
+      },
+      {
+        "from": "wipeSecond",
+        "read": "|",
+        "to": "accept",
+        "write": "_",
+        "move": "R"
+      }
+    ]
+  }
+]

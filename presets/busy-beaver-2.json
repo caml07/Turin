@@ -1,0 +1,55 @@
+{
+  "id": "busy-beaver-2",
+  "name": "Busy Beaver (2 states)",
+  "description": "The classic two-state, two-symbol machine: halts after 6 steps with four 1s.",
+  "input": "",
+  "states": [
+    "A",
+    "B",
+    "accept",
+    "reject"
+  ],
+  "inputAlphabet": [
+    "0",
+    "1"
+  ],
+  "tapeAlphabet": [
+    "0",
+    "1",
+    "_"
+  ],
+  "blank": "_",
+  "initialState": "A",
+  "acceptState": "accept",
+  "rejectState": "reject",
+  "transitions": [
+    {
+      "from": "A",
+      "read": "_",
+      "to": "B",
+      "write": "1",
+      "move": "R"
+    },
+    {
+      "from": "A",
+      "read": "1",
+      "to": "B",
+      "write": "1",
+      "move": "L"
+    },
+    {
+      "from": "B",
+      "read": "_",
+      "to": "A",
+      "write": "1",
+      "move": "L"
+    },
+    {
+      "from": "B",
+      "read": "1",
+      "to": "accept",
+      "write": "1",
+      "move": "R"
+    }
+  ]
+}

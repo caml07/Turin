@@ -2,7 +2,7 @@
 
 **Tipo:** Requirements / referencia de la asignacion
 **Estado:** lectura del documento docente (sin cambios al original)
-**Fecha de consulta:** 2026-11-07
+**Fecha de consulta:** 2026-11-07; revisado el 2026-12-01 (incluyendo ecuaciones OMML del DOCX)
 **Origen local:** `/home/caml/Documents/ACADEMICS/3_Junior_Year/FALL_2026/COT3205_Theory_of_Computation/PROJECTS/FINAL_PROJECT/TheoryFinalProject-Fall2026.docx`
 
 ## Titulo del documento
@@ -50,6 +50,7 @@ mas ejecucion ASCII en terminal**. No se exige una maquina **multicinta**.
 - El bloque de presets en el cuerpo nombra **dos** ejemplos; la rubrica habla
   de **tres** y nombra **Busy Beaver**. Tomar los tres como referencia hasta
   confirmarlo con la profesora.
+- La rubrica nombra literalmente `w#w` en la lista de tres presets, mientras el cuerpo pide `Integer Multiplication TM`. No son necesariamente el mismo problema formal: `w#w` puede denotar un lenguaje de copia. Se conserva la multiplicacion unaria del cuerpo y se requiere aclaracion docente antes de afirmar equivalencia o añadir otro preset.
 - El formato de entrada/salida para la maquina de multiplicacion no esta definido
   explicitamente; documentar una convencion y verificarla con la docente.
 - La rubrica permite JSON/YAML, mientras los requisitos expresos piden **JSON**.

@@ -1,0 +1,8 @@
+{
+  "name": "@turin/core",
+  "version": "0.1.0-alpha",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "id": "binary-increment",
+  "name": "Binary increment",
+  "description": "Increment a binary number by one. Empty input represents zero.",
+  "input": "1011",
+  "states": [
+    "scan",
+    "carry",
+    "accept",
+    "reject"
+  ],
+  "inputAlphabet": [
+    "0",
+    "1"
+  ],
+  "tapeAlphabet": [
+    "0",
+    "1",
+    "_"
+  ],
+  "blank": "_",
+  "initialState": "scan",
+  "acceptState": "accept",
+  "rejectState": "reject",
+  "transitions": [
+    {
+      "from": "scan",
+      "read": "0",
+      "to": "scan",
+      "write": "0",
+      "move": "R"
+    },
+    {
+      "from": "scan",
+      "read": "1",
+      "to": "scan",
+      "write": "1",
+      "move": "R"
+    },
+    {
+      "from": "scan",
+      "read": "_",
+      "to": "carry",
+      "write": "_",
+      "move": "L"
+    },
+    {
+      "from": "carry",
+      "read": "1",
+      "to": "carry",
+      "write": "0",
+      "move": "L"
+    },
+    {
+      "from": "carry",
+      "read": "0",
+      "to": "accept",
+      "write": "1",
+      "move": "S"
+    },
+    {
+      "from": "carry",
+      "read": "_",
+      "to": "accept",
+      "write": "1",
+      "move": "S"
+    }
+  ]
+}
