@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { parseMachine, readCell, snapshotTape } from '@turin/core';
 import { useMachineSession, presets, teachingPhases } from './useMachineSession';
 import { SessionInspector } from './SessionInspector';
@@ -49,14 +49,19 @@ function WorkspaceScreen({data,available}: {data:LoadedWorkspace;available:boole
   const display = preferences.mode;
   const surface = useRef<HTMLDivElement>(null);
   const crt = useRef<CRTInstance | null>(null);
+  function screenOptions(next: DisplayPreferences) {
+    const options = crtOptions(next);
+    // The screen-wide SVG filter can repaint scrolled editor content outside its clipped pane.
+    return mode === 'EDIT' && view === 'machine' ? {...options, enabled:false} : options;
+  }
   useMountEffect(() => {
-    const instance = createCRT(surface.current!, crtOptions(preferences));
+    const instance = createCRT(surface.current!, screenOptions(preferences));
     crt.current = instance;
     return () => { instance.destroy(); crt.current = null; };
   });
+  useEffect(() => { crt.current?.update(screenOptions(preferences)); }, [mode, view]);
   function changeDisplay(next: DisplayPreferences) {
-    const options = crtOptions(next);
-    crt.current?.update(options);
+    crt.current?.update(screenOptions(next));
     setPreferences(next);
     saveDisplayPreferences(next);
   }

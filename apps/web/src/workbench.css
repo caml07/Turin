@@ -850,7 +850,17 @@
 @media(max-width:600px){.workbench-root .app-shell{display:block}.workbench-root .sidebar{width:100%;min-width:0;height:auto;position:relative}.workbench-root .sidebar-content{padding:16px}.workbench-root .side-status{position:static;margin-top:12px}.workbench-root .sidebar-collapsed{width:100%;min-width:0;height:52px}.workbench-root .sidebar-collapsed .sidebar-content{display:none}.workbench-root .sidebar-collapsed .collapse-button{top:10px;right:12px}.workbench-root .sidebar-collapsed .rail-mark{top:14px}.workbench-root .machine-header{padding:12px}.workbench-root .tabs button{min-width:0;flex:1;padding:4px;font-size:11px}.workbench-root .execution-controls{flex-wrap:wrap}.workbench-root .execution-heading{flex-wrap:wrap}.workbench-root .wb-page{padding:14px}.workbench-root .wb-machine-row{flex-wrap:wrap}.workbench-root .wb-page label{flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){.workbench-root *{transition:none!important;animation:none!important}}
 .workbench-root .active-pane.editing > .graph-panel,.workbench-root .active-pane.editing > .transition-table,.workbench-root .active-pane.editing > .input-panel,.workbench-root .active-pane.editing > .side-panel.inspector { grid-area:auto; min-width:0; align-self:stretch; }
-.workbench-root .active-pane.editing > .side-panel.inspector { width:auto; }
+.workbench-root .active-pane.editing { min-height:0; overflow:hidden; }
+.workbench-root .active-pane.editing > .side-panel.inspector {
+  width:auto;
+  min-height:0;
+  max-height:100%;
+  box-sizing:border-box;
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  contain:paint;
+}
 .workbench-root .graph-edge { color:var(--muted); }
 .workbench-root .graph-edge.applied-edge,.workbench-root .initial-arrow { color:var(--ink); }
 .workbench-root .sidebar { position:relative; height:auto; min-height:100dvh; align-self:stretch; }
@@ -893,7 +903,7 @@
   .workbench-root .graph-viewport { min-height:0; padding:4px 8px; overflow:hidden; }
   .workbench-root .machine-diagram { height:100%; min-height:0; max-height:none; }
   .workbench-root .active-pane.editing { grid-template-columns:minmax(0,1fr) minmax(240px,285px); }
-  .workbench-root .side-panel.inspector { min-height:0; max-height:none; margin:8px 8px 8px 0; overflow:auto; }
+  .workbench-root .side-panel.inspector { min-height:0; max-height:100%; margin:8px 8px 8px 0; overflow-x:hidden; overflow-y:auto; }
   .workbench-root .input-copy,.workbench-root .table-scroll,.workbench-root .wb-page { min-height:0; overflow:auto; }
   .workbench-root .wb-page { flex:1; }
   .workbench-root .table-scroll,.workbench-root .trace-scroll { max-height:none; }

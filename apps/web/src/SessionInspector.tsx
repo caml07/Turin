@@ -4,7 +4,7 @@ import { newRule, type useMachineSession } from './useMachineSession';
 
 export function SessionInspector({ session }: { session: ReturnType<typeof useMachineSession> }) {
   const { machine,runtime,selected,mode,selectNode,addState,deleteState,editNotice,error,nameDraft,setNameDraft,renameState,edit,currentTransitions,setEditingRule,setRuleDraft,removeRule,editingRule,ruleDraft,saveRule } = session;
-  return <aside className="side-panel inspector" aria-label="State inspector">
+  return <aside className="side-panel inspector" aria-label="State inspector" data-crt-protect>
         <div className="section-label"><Settings2 size={14}/> INSPECTOR</div>
         <p className="inspector-lead">Machine state</p>
         <div className="state-name">{selected ?? runtime.state}</div>

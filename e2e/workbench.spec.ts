@@ -50,6 +50,81 @@ test('Figma workbench loads an empty machine and edits real transitions', async 
   await expect(page.locator('.log-final')).toContainText('ACCEPTED / OUTPUT 1');
 });
 
+test('edit inspector keeps long contents inside its scroll container', async ({page}, info) => {
+  await page.setViewportSize({width:1440,height:680});
+  await openWorkbench(page);
+  await page.getByRole('button',{name:'Edit machine',exact:false}).click();
+  const inspector = page.getByRole('complementary', {name:'State inspector'});
+  async function checkScroll(mode: string) {
+    const bounds = await inspector.boundingBox();
+    expect(bounds).not.toBeNull();
+    await page.mouse.move(bounds!.x + bounds!.width / 2, bounds!.y + bounds!.height / 2);
+    await page.mouse.wheel(0, 1600);
+    await expect.poll(() => inspector.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
+    const geometry = await inspector.evaluate(element => {
+      const panel = element.getBoundingClientRect();
+      const parent = element.parentElement!.getBoundingClientRect();
+      const lastControl = element.querySelector('.rule-editor')!.getBoundingClientRect();
+      const style = getComputedStyle(element);
+      return {
+        overflowY: style.overflowY,
+        containment: style.contain,
+        scrollable: element.scrollHeight > element.clientHeight,
+        panelBottom: panel.bottom,
+        parentBottom: parent.bottom,
+        lastControlBottom: lastControl.bottom,
+        protected: element.hasAttribute('data-crt-protect'),
+      };
+    });
+    expect(geometry).toMatchObject({overflowY:'auto', containment:'paint', scrollable:true, protected:true});
+    expect(geometry.panelBottom).toBeLessThanOrEqual(geometry.parentBottom + 1);
+    expect(geometry.lastControlBottom).toBeLessThanOrEqual(geometry.panelBottom + 1);
+    await page.locator('.graph-panel').evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished)));
+    await page.screenshot({path:info.outputPath(`edit-inspector-${mode}.png`)});
+  }
+  await checkScroll('authentic');
+  await page.getByRole('button',{name:'Open configuration'}).click();
+  await page.getByRole('combobox',{name:'Display mode'}).selectOption('digital');
+  await page.getByRole('button',{name:'Back to machine'}).click();
+  await checkScroll('digital');
+});
+
+test('unary edit inspector remains in its pane when scrolling', async ({page}, info) => {
+  await page.setViewportSize({width:1908,height:945});
+  await openWorkbench(page);
+  await page.getByRole('combobox',{name:'Preset'}).selectOption('unary-multiplication');
+  await page.getByRole('button',{name:'Open configuration'}).click();
+  await page.getByRole('combobox',{name:'Hardware theme'}).selectOption('ice');
+  await page.getByRole('slider',{name:'CRT intensity'}).fill('100');
+  await page.locator('.wb-advanced-crt summary').click();
+  await page.locator('#crt-curvature').fill('0.15');
+  await page.getByRole('button',{name:'Back to machine'}).click();
+  await page.getByRole('button',{name:'Edit machine',exact:false}).click();
+  await expect(page.locator('.workbench-root')).toHaveCSS('filter','none');
+  const inspector = page.getByRole('complementary',{name:'State inspector'});
+  await expect(inspector.getByText('findSeparator', {exact:true}).first()).toBeVisible();
+  const bounds = await inspector.boundingBox();
+  expect(bounds).not.toBeNull();
+  await page.mouse.move(bounds!.x + bounds!.width / 2, bounds!.y + bounds!.height / 2);
+  await page.mouse.wheel(0, 1800);
+  await page.mouse.move(bounds!.x + bounds!.width / 2, bounds!.y + bounds!.height - 50);
+  await page.mouse.wheel(0, 1800);
+  await expect.poll(() => inspector.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
+  const geometry = await inspector.evaluate(element => {
+    const panel = element.getBoundingClientRect();
+    const pane = element.parentElement!.getBoundingClientRect();
+    return {top:panel.top,bottom:panel.bottom,paneTop:pane.top,paneBottom:pane.bottom,
+      scrollTop:element.scrollTop,scrollHeight:element.scrollHeight,clientHeight:element.clientHeight};
+  });
+  await page.screenshot({path:info.outputPath('unary-inspector-scrolled.png')});
+  expect(geometry.top).toBeGreaterThanOrEqual(geometry.paneTop - 1);
+  expect(geometry.bottom).toBeLessThanOrEqual(geometry.paneBottom + 1);
+  expect(geometry.scrollHeight).toBeGreaterThan(geometry.clientHeight);
+  expect(geometry.scrollTop).toBeGreaterThan(0);
+  await page.getByRole('button',{name:'Done editing'}).click();
+  await expect(page.locator('.workbench-root')).not.toHaveCSS('filter','none');
+});
+
 test('compact desktop workbench fits viewport and persists CRT intensity', async ({page},info) => {
   await page.setViewportSize({width:1440,height:680});
   await openWorkbench(page);
