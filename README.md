@@ -23,13 +23,15 @@ solo impiden ejecutar la maquina.
 
 **Integracion actual:** el nuevo workbench esta disponible en `/workbench.html`; conserva el motor, la CLI y la alfa en `/`. La cinta permite explorar posiciones, la traza en vivo se puede consultar sin pausar y la CLI imprime cada paso. Ver [cierre de Theory](docs/theory-closure.md).
 
-El workbench guarda maquinas y ejecuciones localmente con IndexedDB. Pendientes de UX/UI: Teaching Mode, sonido, zoom/pan, formularios de definicion y validacion final del diseño. Multicinta y Tauri quedan fuera del alcance acordado. No se afirma una calificacion ni aprobacion docente.
+El workbench guarda maquinas y ejecuciones localmente con IndexedDB. Teaching Mode y las animaciones de arranque/cinta estan integrados. El workbench compacto abre la maquina primero en pantallas pequenas y admite teclado en las pestanas. Settings incluye un banco de preescucha de muestras CC0; falta elegir los cues definitivos y conectar su reproduccion a eventos. Pendientes: zoom/pan, formularios de definicion y validacion final del diseño. Multicinta y Tauri quedan fuera del alcance acordado. No se afirma una calificacion ni aprobacion docente.
 
 **Entrega obligatoria:** motor de una cinta basado en la 7-tupla formal,
 definiciones JSON, UI web, ASCII/CLI, traza, limite de pasos y presets.
 **Extensiones UX/UI:** editor visual, persistencia local, Teaching Mode y sonido, sin modificar la semantica formal.
 
 ## Documentacion
+
+- [Cierre UX/UI: adaptacion, audio y evidencias](docs/ux-final-polish.md)
 
 - [Contexto integral para el equipo y agentes de IA](context.md)
 - [Roadmap de 7 dias: tickets, dependencias, gates y pruebas](docs/roadmap.md)

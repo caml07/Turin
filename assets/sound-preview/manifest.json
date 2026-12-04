@@ -1,0 +1,227 @@
+{
+  "sourceCommit": "7cbfbb3f56e8548b81fb26410bdcea657447d087",
+  "license": "CC0-1.0",
+  "author": "Kenney",
+  "samples": [
+    {
+      "file": "card-place-1.ogg",
+      "group": "tape",
+      "pack": "kenney_casino-audio",
+      "source": "https://kenney.nl/assets/casino-audio",
+      "upstream": "assets/kenney_casino-audio/card-place-1.ogg",
+      "blob": "42bbfa8ea2daaadd237c48287388c7c931cc817e",
+      "sha256": "d8f26c33a665dcbdcc6f632f6050bc9dd548feb0d4942d4547615926d3926810",
+      "bytes": 9624
+    },
+    {
+      "file": "card-place-2.ogg",
+      "group": "tape",
+      "pack": "kenney_casino-audio",
+      "source": "https://kenney.nl/assets/casino-audio",
+      "upstream": "assets/kenney_casino-audio/card-place-2.ogg",
+      "blob": "8424bec42ee7ec985dab817de07616628705f157",
+      "sha256": "903d5050718595e87864dd755643b476ab1a5533080dcc2dddc72570d33ba9f8",
+      "bytes": 8046
+    },
+    {
+      "file": "card-place-3.ogg",
+      "group": "tape",
+      "pack": "kenney_casino-audio",
+      "source": "https://kenney.nl/assets/casino-audio",
+      "upstream": "assets/kenney_casino-audio/card-place-3.ogg",
+      "blob": "69198d987e3d344da70dd567fd79b25efba91bd8",
+      "sha256": "1d988631a6e5201ed1bb0d728f2e43a3ec79401258426858793598044ac95841",
+      "bytes": 11503
+    },
+    {
+      "file": "card-place-4.ogg",
+      "group": "tape",
+      "pack": "kenney_casino-audio",
+      "source": "https://kenney.nl/assets/casino-audio",
+      "upstream": "assets/kenney_casino-audio/card-place-4.ogg",
+      "blob": "7ced52129917b84beee6bd3cc61541687110bbe8",
+      "sha256": "18e3ba713b7259605fd27cdc048085ed56cf86b32403f070b6cb125019f77183",
+      "bytes": 9618
+    },
+    {
+      "file": "pepSound1.ogg",
+      "group": "menu",
+      "pack": "kenney_digital-audio",
+      "source": "https://kenney.nl/assets/digital-audio",
+      "upstream": "assets/kenney_digital-audio/pepSound1.ogg",
+      "blob": "58ed005178c61dcc4bbe563540b89ee18c4679d6",
+      "sha256": "f2f44effce087e47683f0fea05a71002bd8dca78fb10bf93d9f0b38d49f9590e",
+      "bytes": 6019
+    },
+    {
+      "file": "pepSound2.ogg",
+      "group": "menu",
+      "pack": "kenney_digital-audio",
+      "source": "https://kenney.nl/assets/digital-audio",
+      "upstream": "assets/kenney_digital-audio/pepSound2.ogg",
+      "blob": "aeca58af6132a56e75a0704fa52b139bfc0fa7c7",
+      "sha256": "5a33494e622c15c4587e0a19447cf55c86283faac0e6c1238b550f43a30f16a3",
+      "bytes": 5910
+    },
+    {
+      "file": "pepSound3.ogg",
+      "group": "menu",
+      "pack": "kenney_digital-audio",
+      "source": "https://kenney.nl/assets/digital-audio",
+      "upstream": "assets/kenney_digital-audio/pepSound3.ogg",
+      "blob": "c703526e526fa18276c85ac17c5cdaa0c2174c5f",
+      "sha256": "5e9f2b4a0b14e65a157d0bbcb28cf816926583afa96e753489c722ec3d810a78",
+      "bytes": 5590
+    },
+    {
+      "file": "pepSound4.ogg",
+      "group": "menu",
+      "pack": "kenney_digital-audio",
+      "source": "https://kenney.nl/assets/digital-audio",
+      "upstream": "assets/kenney_digital-audio/pepSound4.ogg",
+      "blob": "ab3f22b7e2cd083485473a9e1319772af5ace765",
+      "sha256": "8afd1776651eb3155e1b588f26d6c9b5cc183e9c53297685763f51ac63e63673",
+      "bytes": 5948
+    },
+    {
+      "file": "pepSound5.ogg",
+      "group": "menu",
+      "pack": "kenney_digital-audio",
+      "source": "https://kenney.nl/assets/digital-audio",
+      "upstream": "assets/kenney_digital-audio/pepSound5.ogg",
+      "blob": "622d72c21fa92978a4d2705acbe9b00fc4af0dbb",
+      "sha256": "4dc9824b319efd915bac82d8e2767e51d5f6503224d358fda6e2d445f2934bc8",
+      "bytes": 6422
+    },
+    {
+      "file": "select_001.ogg",
+      "group": "selection",
+      "pack": "kenney_interface-sounds",
+      "source": "https://kenney.nl/assets/interface-sounds",
+      "upstream": "assets/kenney_interface-sounds/select_001.ogg",
+      "blob": "0f81a639ca63328d5c065b27d4000cbabc22065d",
+      "sha256": "aec0c31ea934a35936ae0d2ab8fac8123c93aa5647f935853a58dbaf90278b7a",
+      "bytes": 5468
+    },
+    {
+      "file": "select_002.ogg",
+      "group": "selection",
+      "pack": "kenney_interface-sounds",
+      "source": "https://kenney.nl/assets/interface-sounds",
+      "upstream": "assets/kenney_interface-sounds/select_002.ogg",
+      "blob": "97334e62f612ed75bf6a3a985c3bc48fc836e7e6",
+      "sha256": "4cc6ac5341b9b2c86fef80c347de028e9ab9f2e037586ac7d9fa59a403a1c012",
+      "bytes": 5463
+    },
+    {
+      "file": "select_003.ogg",
+      "group": "selection",
+      "pack": "kenney_interface-sounds",
+      "source": "https://kenney.nl/assets/interface-sounds",
+      "upstream": "assets/kenney_interface-sounds/select_003.ogg",
+      "blob": "d4780ac774cb5d1446b9c62c19c961fa1ea8b0a3",
+      "sha256": "9a612fd2f513d52a296906b41071c990f75defe56be3bee60d2d4e2423b51b8b",
+      "bytes": 6901
+    },
+    {
+      "file": "select_004.ogg",
+      "group": "selection",
+      "pack": "kenney_interface-sounds",
+      "source": "https://kenney.nl/assets/interface-sounds",
+      "upstream": "assets/kenney_interface-sounds/select_004.ogg",
+      "blob": "de0107df4a726236b725136da1dc432ba029d226",
+      "sha256": "eb6cb435f3f2ab14f85f46a2bdd9073ec511d0f1f8d8c890c6636045703a5fd4",
+      "bytes": 6909
+    },
+    {
+      "file": "select_005.ogg",
+      "group": "selection",
+      "pack": "kenney_interface-sounds",
+      "source": "https://kenney.nl/assets/interface-sounds",
+      "upstream": "assets/kenney_interface-sounds/select_005.ogg",
+      "blob": "ce7302118debc0e8ff3724129866e9900fca1cd5",
+      "sha256": "ad09146e4ea33b931b2f5dfb4051a4f1fe4a36f1a48c42c5e9269c292ae21214",
+      "bytes": 6767
+    },
+    {
+      "file": "select_006.ogg",
+      "group": "selection",
+      "pack": "kenney_interface-sounds",
+      "source": "https://kenney.nl/assets/interface-sounds",
+      "upstream": "assets/kenney_interface-sounds/select_006.ogg",
+      "blob": "9d1f587316923eee37f15002dc9620763b8587bb",
+      "sha256": "b44550fa8d3276c072ce7c3c1315d949f7a28a95bc22b3618ad4eea62eac8abe",
+      "bytes": 8101
+    },
+    {
+      "file": "select_007.ogg",
+      "group": "selection",
+      "pack": "kenney_interface-sounds",
+      "source": "https://kenney.nl/assets/interface-sounds",
+      "upstream": "assets/kenney_interface-sounds/select_007.ogg",
+      "blob": "7a56f33f38bf4f9b4767dfc3319a05f703aaf279",
+      "sha256": "cd4390dd2b24f09016a5fa1be63334fa0f1859811f4cf29c02e8e2750f6a2cd0",
+      "bytes": 6580
+    },
+    {
+      "file": "select_008.ogg",
+      "group": "selection",
+      "pack": "kenney_interface-sounds",
+      "source": "https://kenney.nl/assets/interface-sounds",
+      "upstream": "assets/kenney_interface-sounds/select_008.ogg",
+      "blob": "8e99411d668be407d93d7498818baf95766c3935",
+      "sha256": "f703b6b1c62dae1c246a46d5c2442802588f68be2df4d17e0d65cf7e0dbfc826",
+      "bytes": 6339
+    },
+    {
+      "file": "forceField_000.ogg",
+      "group": "special",
+      "pack": "kenney_sci-fi-sounds",
+      "source": "https://kenney.nl/assets/sci-fi-sounds",
+      "upstream": "assets/kenney_sci-fi-sounds/forceField_000.ogg",
+      "blob": "6b5cd23d1e156719a5db45620d59a7e1924c06eb",
+      "sha256": "c2916f2a062c8ddd1aca2826d134fe90847037db31342726ffb0f9097afe339c",
+      "bytes": 25672
+    },
+    {
+      "file": "forceField_001.ogg",
+      "group": "special",
+      "pack": "kenney_sci-fi-sounds",
+      "source": "https://kenney.nl/assets/sci-fi-sounds",
+      "upstream": "assets/kenney_sci-fi-sounds/forceField_001.ogg",
+      "blob": "010a0529056a581a175b634e3f7ede82db6f045e",
+      "sha256": "5574e69dd04e5f59322c5ddffde5978f077b09170ae5e29cec0bd9901828cd90",
+      "bytes": 28947
+    },
+    {
+      "file": "forceField_002.ogg",
+      "group": "special",
+      "pack": "kenney_sci-fi-sounds",
+      "source": "https://kenney.nl/assets/sci-fi-sounds",
+      "upstream": "assets/kenney_sci-fi-sounds/forceField_002.ogg",
+      "blob": "86995e1a313f367e6ffc6a313fa823aa0cf2485b",
+      "sha256": "051b0eafc479695af4ca3607d41fd4be41bae7c21f4f9508d004722b09f1bd63",
+      "bytes": 27647
+    },
+    {
+      "file": "forceField_003.ogg",
+      "group": "special",
+      "pack": "kenney_sci-fi-sounds",
+      "source": "https://kenney.nl/assets/sci-fi-sounds",
+      "upstream": "assets/kenney_sci-fi-sounds/forceField_003.ogg",
+      "blob": "15b5e978418d98132abf88392e5e9f0ca0580f2f",
+      "sha256": "15e3fe971ffd3415e5ab641d3a4d043fb31f6712b0956315b524ba29c3889cda",
+      "bytes": 23938
+    },
+    {
+      "file": "forceField_004.ogg",
+      "group": "special",
+      "pack": "kenney_sci-fi-sounds",
+      "source": "https://kenney.nl/assets/sci-fi-sounds",
+      "upstream": "assets/kenney_sci-fi-sounds/forceField_004.ogg",
+      "blob": "98b40368ea644d002ef150bd3bd9ae3d908e3b37",
+      "sha256": "05609bb296cbc287ae95ac8924c89809d69c89d7bb357cc6a117ec1b1ef65e09",
+      "bytes": 26885
+    }
+  ]
+}

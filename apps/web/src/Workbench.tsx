@@ -43,7 +43,7 @@ function WorkspaceScreen({data,available}: {data:LoadedWorkspace;available:boole
   const { machine, runtime, mode, session, playing, selected, input, canChange, canExecute, error } = s;
   const [view, setView] = useState<View>('machine');
   const [tab, setTab] = useState<Tab>('graph');
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(() => window.matchMedia('(max-width: 600px)').matches);
   const [booting, setBooting] = useState(true);
   const [preferences, setPreferences] = useState(readDisplayPreferences);
   const display = preferences.mode;
@@ -65,9 +65,10 @@ function WorkspaceScreen({data,available}: {data:LoadedWorkspace;available:boole
     setPreferences(next);
     saveDisplayPreferences(next);
   }
-  function load(id: string, record?: SavedMachine) { if(record) s.loadMachine(record.machine,id,record); else if (id !== 'custom') s.loadMachine(presets[id], id); else return; setView('machine'); setTab('graph'); }
-  function enterEdit() { s.reset(); s.setMode('EDIT'); setView('machine'); setTab('graph'); }
-  function navigate(next: View) { s.pause(); setView(next); }
+  function closeCompactMenu() { if (window.matchMedia('(max-width: 600px)').matches) setCollapsed(true); }
+  function load(id: string, record?: SavedMachine) { if(record) s.loadMachine(record.machine,id,record); else if (id !== 'custom') s.loadMachine(presets[id], id); else return; setView('machine'); setTab('graph'); closeCompactMenu(); }
+  function enterEdit() { s.reset(); s.setMode('EDIT'); setView('machine'); setTab('graph'); closeCompactMenu(); }
+  function navigate(next: View) { s.pause(); setView(next); closeCompactMenu(); }
   function changeSpeed(value: number) { s.setSpeed(value); if (playing) { s.pause(); s.timerRef.current = setInterval(s.advance, Math.round(1000 / value)); s.setPlaying(true); } }
   const phase = s.preview?.phase;
   const teachingStep = s.preview?.result.trace;
@@ -92,6 +93,7 @@ function WorkspaceScreen({data,available}: {data:LoadedWorkspace;available:boole
   return <div className="app workbench-root" data-theme={preferences.theme} data-booting={booting || undefined} ref={surface} data-display={display} data-crt-intensity={preferences.intensity}>
     {booting && <BootSequence machine={machine} input={input} head={runtime.head} onComplete={() => setBooting(false)} />}
     <main className="app-shell">
+<input ref={s.fileRef} type="file" aria-label="Machine JSON file" accept=".json,application/json" hidden onChange={e => { const file = e.target.files?.[0]; if (file) { void s.importFile(file); setView('machine'); setTab('graph'); closeCompactMenu(); } e.target.value = ''; }}/>
       <aside className={`sidebar ${collapsed ? 'sidebar-collapsed' : ''}`}>
         <button className="collapse-button" aria-label={collapsed ? 'Open menu' : 'Collapse menu'} aria-expanded={!collapsed} onClick={() => setCollapsed(v => !v)}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M9 4v16"/><path className="collapse-arrow" d={collapsed ? 'm13 9 3 3-3 3' : 'm16 9-3 3 3 3'}/></svg></button>
         <div className="rail-mark">TM</div>
@@ -103,7 +105,7 @@ function WorkspaceScreen({data,available}: {data:LoadedWorkspace;available:boole
             <button className="edit-machine" onClick={enterEdit}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4l11-11-4-4L4 16z"/><path d="m13.5 6.5 4 4M4 16l4 4"/></svg><span>Edit machine</span><small>OPEN</small></button>
             <button className="new-machine" onClick={() => load('empty')}><img src={`${A}/6ac29.svg`} alt=""/><span>New machine</span></button>
             <button className="new-machine" onClick={() => { s.pause(); s.fileRef.current?.click(); }}><img src={`${A}/f0855.svg`} alt=""/><span>Import JSON</span></button>
-            <input ref={s.fileRef} type="file" aria-label="Machine JSON file" accept=".json,application/json" hidden onChange={e => { const file = e.target.files?.[0]; if (file) { void s.importFile(file); setView('machine'); setTab('graph'); } e.target.value = ''; }}/>
+
             <button className="new-machine" onClick={s.downloadJson}>Export JSON</button>
           </section>
           <footer className="side-status"><span className="ready-dot"><img src={`${A}/66e3e.svg`} alt=""/></span><span role="status">{local.status==='saved'?'Saved locally':local.status==='saving'?'Saving…':'Not saved locally'}</span><small>LOCAL</small></footer>
@@ -112,7 +114,13 @@ function WorkspaceScreen({data,available}: {data:LoadedWorkspace;available:boole
       <section className="machine-view">
         <header className="machine-header"><div><p className="breadcrumb">WORKSPACE <span>/</span> {view.toUpperCase()}</p><h1>{view === 'machine' ? machine.name : view === 'library' ? 'Machine library' : view === 'history' ? 'Execution trace' : 'Configuration'}</h1><p>{view === 'machine' ? `${machine.states.length} states · ${machine.transitions.length} rules · single tape` : 'Turin / Local workspace'}</p></div><button className="header-settings" aria-label="Open configuration" onClick={() => navigate('settings')}><img src={`${A}/7177d.svg`} alt=""/></button></header>
         {view === 'machine' ? <>
-          <div className="tabs" role="tablist" aria-label="Machine views">{(['graph','table','input','trace'] as const).map((name,i) => <button key={name} role="tab" aria-selected={tab === name} className={tab === name ? 'active' : ''} onClick={() => setTab(name)}>{String(i+1).padStart(2,'0')} / {name === 'graph' ? 'State graph' : name === 'table' ? 'Transition table' : name === 'input' ? 'Machine input' : 'Execution trace'}</button>)}</div>
+          <div className="tabs" role="tablist" aria-label="Machine views" onKeyDown={e => {
+            const order = ['graph','table','input','trace'] as const;
+            const index = order.indexOf(tab);
+            const next = e.key === 'Home' ? 0 : e.key === 'End' ? order.length - 1 : e.key === 'ArrowRight' ? (index+1)%order.length : e.key === 'ArrowLeft' ? (index+order.length-1)%order.length : -1;
+            if (next < 0) return;
+            e.preventDefault(); setTab(order[next]); e.currentTarget.querySelectorAll<HTMLButtonElement>('button[role="tab"]')[next]?.focus();
+          }}>{(['graph','table','input','trace'] as const).map((name,i) => <button key={name} role="tab" id={`wb-tab-${name}`} aria-controls="wb-active-pane" tabIndex={tab === name ? 0 : -1} aria-selected={tab === name} className={tab === name ? 'active' : ''} onClick={() => setTab(name)}>{String(i+1).padStart(2,'0')} / {name === 'graph' ? 'State graph' : name === 'table' ? 'Transition table' : name === 'input' ? 'Machine input' : 'Execution trace'}</button>)}</div>
           <div className="teaching-bar"><strong>{mode === 'EDIT' ? 'EDIT MODE' : 'RUN MODE'}</strong><span>{mode === 'EDIT' ? 'Drag states or Shift+drag to connect. Reset before editing.' : s.teaching ? 'One phase per step.' : 'One transition per step. Inspect the graph or transition table.'}</span>{mode === 'EDIT' ? <button onClick={() => s.setMode('RUN')}>Done editing</button> : <div className="teaching-actions"><button aria-pressed={s.teaching} onClick={s.toggleTeaching}>Teaching Mode</button><button onClick={enterEdit}>Edit</button></div>}</div>
           {mode === 'RUN' && s.teaching && <section className="teaching-panel" aria-label="Transition phases">
             <ol>{teachingPhases.map(name => <li key={name} aria-current={phase === name ? 'step' : undefined}>{name}</li>)}</ol>
@@ -121,7 +129,7 @@ function WorkspaceScreen({data,available}: {data:LoadedWorkspace;available:boole
               : runtime.message ?? (canExecute ? 'Advance one phase at a time or run at teaching speed.' : 'Reset to start a new run.')}</p>
           </section>}
           <div className="machine-workspace">
-            <div className={`active-pane ${mode === 'EDIT' ? 'editing' : ''}`}>
+            <div id="wb-active-pane" role="tabpanel" aria-labelledby={`wb-tab-${tab}`} className={`active-pane ${mode === 'EDIT' ? 'editing' : ''}`}>
               {tab === 'graph' && <div className="graph-panel panel-reveal"><div className="panel-heading"><span>STATE NETWORK</span><b>[ {machine.states.length} NODES / {machine.transitions.length} RULES ]</b></div><div className="graph-viewport"><StateGraph detailed applied={highlighted} machine={machine} state={runtime.state} selected={selected} editable={mode === 'EDIT'} positions={s.positions} onSelect={s.selectNode} onAddState={s.addState} onMoveState={(name, point) => s.setPositions(p => ({...p,[name]:point}))} onConnect={s.connectStates} onDeleteState={s.deleteState} onMarkAccept={name => { if (s.edit({type:'set-accept',name})) s.selectNode(name); }}/></div></div>}
               {tab === 'table' && <div className="transition-table panel-reveal"><div className="panel-heading"><span>TRANSITION TABLE</span><b>[ {machine.transitions.length} RULES ]</b></div><div className="table-scroll"><table><thead><tr><th>State</th><th>Read</th><th>Write</th><th>Move</th><th>Next state</th></tr></thead><tbody>{machine.transitions.map(t => <tr key={`${t.from}:${t.read}`} className={highlighted?.from === t.from && highlighted.read === t.read ? 'applied' : ''} onClick={() => s.selectNode(t.from)}><td>{t.from}</td><td>{t.read}</td><td>{t.write}</td><td>{t.move}</td><td>{t.to}</td></tr>)}</tbody></table></div></div>}
               {tab === 'input' && <div className="input-panel panel-reveal"><div className="panel-heading"><span>MACHINE INPUT</span><b>[ LIVE TAPE ]</b></div><div className="input-copy"><h2>Feed the machine.</h2><p>Input alphabet: {'{ ' + machine.inputAlphabet.join(', ') + ' }'}. The tape extends in both directions.</p><label htmlFor="wb-input">INPUT SEQUENCE</label><input id="wb-input" aria-label="Input string" value={input} disabled={!canChange} spellCheck={false} onChange={e => s.changeInput(e.target.value)}/><p>Reset to change input after execution starts.</p></div></div>}

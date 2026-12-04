@@ -1,3 +1,4 @@
+import { SoundPreview } from './SoundPreview';
 import { crtControls, crtOptions, defaultDisplay, defaultTuning, MAX_CRT_INTENSITY, type DisplayPreferences, type Display } from './displayPreferences';
 import { themes, type Theme } from './useMachineSession';
 
@@ -39,6 +40,7 @@ export function DisplaySettings({ preferences, onChange, onBack }: {
       </div>
       <button onClick={() => onChange({...preferences, tuning: defaultTuning()})}>Reset advanced CRT</button>
     </details>
+    <SoundPreview/>
     <div className="wb-display-actions"><button onClick={() => onChange({...defaultDisplay, tuning: defaultTuning()})}>Restore display defaults</button><button onClick={onBack}>Back to machine</button></div>
   </div>;
 }
